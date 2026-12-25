@@ -264,7 +264,7 @@ function stepFx(dt){if(fxT<0)return;fxT+=dt;const k=fxT/.9;if(k>=1){fxT=-1;ring.
 /* ---------------- heroes ---------------- */
 const M=CH.map(c=>({c,g:null,mix:null,A:{},ready:false,loading:false,failed:false,st:'hidden',tt:0,y:0,H:0,dd:1,vy:0,sq:0,cb:null,yaw:0}));
 let sel=0;
-try{const s=localStorage.getItem('spiderChar'),k=CH.findIndex(c=>c.id===s);if(k>=0)sel=k}catch(e){}
+try{const s=new URLSearchParams(location.search).get('c')||localStorage.getItem('spiderChar'),k=CH.findIndex(c=>c.id===s);if(k>=0)sel=k}catch(e){}
 const waiters=[];
 function loadModel(i,done){const m=M[i];if(m.ready){done&&done();return}if(done)waiters.push([i,done]);if(m.loading)return;m.loading=true;
  const fin=()=>{m.loading=false;for(let k=waiters.length-1;k>=0;k--)if(waiters[k][0]===i){const f=waiters[k][1];waiters.splice(k,1);try{f()}catch(e){console.error(e)}}};
@@ -313,19 +313,19 @@ let mode='boot';
 function choose(i){i=(i+M.length)%M.length;if(mode!=='menu'&&mode!=='intro')return;if(i===sel&&M[i].st!=='hidden')return;
  const old=M[sel];sel=i;setActive();try{localStorage.setItem('spiderChar',CH[i].id)}catch(e){}
  const nu=M[i];
- const enter=()=>{if(sel!==i)return;if(mode==='intro'){settle(nu);return}startDrop(nu,7,.5,()=>{landFx();shake=Math.max(shake,.55);pulse(.45);sfxThud()})};
- if(old.ready&&old!==nu)startExit(old);
+ const enter=()=>{if(sel!==i||!nu.ready)return;for(const m of M)if(m!==nu&&m.g){m.g.visible=false;m.st='hidden'}settle(nu);pulse(.22)};
+ if(old.ready&&old!==nu){old.g.visible=false;old.st='hidden'}
  if(nu.ready)enter();else loadModel(i,()=>{if(nu.failed)return;enter();idle(()=>snap(i))});}
-$('bChar').onclick=()=>{audioInit();B.classList.add('picker')};$('bBack').onclick=()=>B.classList.remove('picker');
+$('bChar').onclick=()=>{audioInit();B.classList.add('picker');preloadCards()};$('bBack').onclick=()=>B.classList.remove('picker');
 function go(){audioInit();const id=M[sel].c.id;try{localStorage.setItem('spiderChar',id)}catch(e){}
- $('wipe').classList.add('go');setTimeout(()=>{let rm='';try{rm=new URLSearchParams(location.search).get('room')||''}catch(e){}location.href='game.html?c='+id+(rm?'&room='+encodeURIComponent(rm):'')},430)}
+ $('wipe').classList.add('go');setTimeout(()=>{let rm='';try{rm=new URLSearchParams(location.search).get('room')||''}catch(e){}location.href='game.html?c='+id+(rm?'&room='+encodeURIComponent(rm):'')},90)}
 $('bPlay').onclick=go;
 addEventListener('keydown',e=>{if(e.repeat&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const k=e.key;audioInit();
  if(mode==='intro'){if(k==='Escape'||k===' '||k==='Enter')skipIntro();return}
  if(mode!=='menu')return;
  if(k==='ArrowLeft'||k==='a'||k==='A')choose(sel-1);else if(k==='ArrowRight'||k==='d'||k==='D')choose(sel+1);
  else if(k==='Enter'||k===' '){if(B.classList.contains('picker'))B.classList.remove('picker');else go()}
- else if(k==='Escape')B.classList.remove('picker');else if(k==='c'||k==='C')B.classList.toggle('picker')});
+ else if(k==='Escape')B.classList.remove('picker');else if(k==='c'||k==='C'){B.classList.toggle('picker');if(B.classList.contains('picker'))preloadCards()}});
 $('skip').onclick=()=>{audioInit();skipIntro()};
 function idle(f){if('requestIdleCallback'in window)requestIdleCallback(f,{timeout:1800});else setTimeout(f,150)}
 let yawU=0,yawUT=0,lastDrag=-9,dr=null,clk=0;const cv=$('gl');
@@ -411,14 +411,11 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  if(barPx>0){R.setScissorTest(true);R.setScissor(0,barPx,W,fh);R.setViewport(0,barPx,W,fh)}else{R.setScissorTest(false);R.setViewport(0,0,W,H)}
  R.render(S,cam)}
 /* ---------------- boot ---------------- */
-setActive();mode='boot';B.classList.add('intro');
-let started=false;
-function startIntro(){if(started)return;started=true;const l=$('ldr');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),500)}
- mode='intro';ct=0;const h=M[sel];if(h.ready){h.g.visible=false;h.st='hidden';h.y=16}
- requestAnimationFrame(()=>{fadeEl.style.opacity=0});
- idle(()=>snap(sel))}
-loadModel(sel,()=>{if(M[sel].failed){const k=M.findIndex(x=>!x.failed&&x!==M[sel]);if(k>=0&&!M[k].ready){sel=k;setActive();loadModel(k,()=>startIntro());return}}startIntro()});
-setTimeout(startIntro,7000);
+setActive();mode='menu';B.classList.remove('intro');B.classList.add('menu');
+$('ldr')?.remove();fadeEl.style.transition='none';fadeEl.style.opacity=0;bcur=0;barPx=0;nextFlash=8+Math.random()*6;
+let preloadStarted=false;
+function preloadCards(){if(preloadStarted)return;preloadStarted=true;const order=M.map((_,i)=>i).filter(i=>i!==sel);(function nx(n){if(n>=order.length)return;idle(()=>loadModel(order[n],()=>{idle(()=>{if(M[order[n]].ready)snap(order[n]);nx(n+1)})}))})(0)}
+const initialSel=sel;loadModel(initialSel,()=>{if(M[initialSel].ready){if(sel===initialSel)settle(M[initialSel]);idle(()=>snap(initialSel))}else if(sel===initialSel){$('ptag').textContent='MODEL UNAVAILABLE — CHOOSE ANOTHER SUIT';preloadCards()}});
 requestAnimationFrame(frame);
 })();
 

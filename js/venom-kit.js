@@ -424,8 +424,8 @@ class VenomAnimator {
     this.air += ((st.air ? 1 : 0) - this.air) * k(0, 14);
     this.crouchAmt += ((st.crouch || 0) - this.crouchAmt) * k(0, 10);
     this.rage += ((st.rage || 0) - this.rage) * k(0, 4);
-    const S = 0.18 + 0.14 * this.run * Math.min(1, sp / 4.8);
-    const f = Math.min(5, sp / (4 * Math.max(0.12, S)));
+    const S = 0.22 + 0.19 * this.run * Math.min(1, sp / 4.8);
+    const f = Math.min(3.4, sp / (4 * Math.max(0.12, S)));
     if (this.move > 0.02) this.phase += dt * f * Math.PI * 2 * (this.air > 0.5 ? 0 : 1);
     let P = this.locomotion(sp, S);
     // one-shot layer
@@ -452,13 +452,13 @@ class VenomAnimator {
     const cr = this.crouchAmt;
     // ---------- idle (menacing hunch, heavy breathing) ----------
     const idle = {
-      hips: [0.0, -0.035 - cr * 0.16 + br * 0.003, 0],
-      spine: [0.06 + rg * 0.05, 0.0, 0], spine1: [0.06, br2 * 0.02, 0], spine2: [0.05 + br * 0.02, 0, 0],
+      hips: [0.0, -0.09 - cr * 0.16 + br * 0.012, 0],
+      spine: [0.22 + rg * 0.08, 0.0, 0], spine1: [0.16, br2 * 0.035, 0], spine2: [0.11 + br * 0.035, 0, 0],
       neck: [-0.06, 0, 0], head: [-0.05 + br * 0.015, Math.sin(t * 0.5) * 0.12, 0],
       clavL: [0, 0, 0.05 + br * 0.015 + rg * 0.05], clavR: [0, 0, -0.05 - br * 0.015 - rg * 0.05],
-      footL: [0.04, 0, 0.0], footR: [-0.04, 0, 0.0],
-      handTL: [0.0, 0.0, 0.07], handTR: [0.0, 0.0, 0.07],
-      fistL: 0.55 + rg * 0.4, fistR: 0.55 + rg * 0.4, spreadL: rg * 0.9, spreadR: rg * 0.9,
+      footL: [0.095, 0, 0.025], footR: [-0.095, 0, -0.025],
+      handTL: [0.105, -0.025, 0.15], handTR: [-0.105, -0.025, 0.15],
+      fistL: 0.55 + rg * 0.4, fistR: 0.55 + rg * 0.4, spreadL: .38 + rg * 0.55, spreadR: .38 + rg * 0.55,
       jaw: 0.1 + 0.08 * (br + 1) + rg * 0.5, tongue: 0.02 + rg * 0.15, tongueWave: t * (2.2 + rg * 4),
     };
     // ---------- locomotion ----------
@@ -467,23 +467,23 @@ class VenomAnimator {
     const frac = (x) => x - Math.floor(x);
     const uL = frac(ph / (Math.PI * 2)), uR = frac(uL + 0.5);
     const Lh = 0.05 + 0.1 * run;
-    const bob = (0.012 + 0.018 * run) * Math.cos(ph * 2);
+    const bob = (0.023 + 0.032 * run) * Math.cos(ph * 2);
     const sway = (0.012 + 0.006 * run) * Math.sin(ph);
-    const armS = 0.1 + 0.16 * run;
+    const armS = 0.14 + 0.23 * run;
     const arms = Math.cos(ph);
     const loco = {
-      hips: [sway, -0.045 - 0.03 * run + bob - cr * 0.12, 0.0],
+      hips: [sway, -0.12 - 0.06 * run + bob - cr * 0.12, 0.0],
       pelvis: [0, -Math.cos(ph) * (0.1 + 0.1 * run), Math.sin(ph) * 0.03],
-      spine: [0.1 + 0.16 * run, Math.cos(ph) * (0.12 + 0.1 * run), 0],
-      spine1: [0.08 + 0.1 * run, Math.cos(ph) * (0.1 + 0.08 * run), 0],
+      spine: [0.23 + 0.23 * run, Math.cos(ph) * (0.12 + 0.1 * run), 0],
+      spine1: [0.15 + 0.12 * run, Math.cos(ph) * (0.1 + 0.08 * run), 0],
       spine2: [0.06 + 0.06 * run, Math.cos(ph) * 0.06, Math.sin(ph) * -0.03],
       neck: [-0.1 - 0.1 * run, -Math.cos(ph) * 0.1, 0], head: [-0.06 - 0.1 * run, -Math.cos(ph) * 0.05, 0],
       clavL: [0, 0, 0.06], clavR: [0, 0, -0.06],
-      footL: [0.035, lift(uL, Lh), sw(uL)], footR: [-0.035, lift(uR, Lh), sw(uR)],
-      handTL: [-0.02 - 0.05 * run, 0.04 + 0.12 * run + 0.0, 0.07 - arms * armS],
-      handTR: [0.02 + 0.05 * run, 0.04 + 0.12 * run + 0.0, 0.07 + arms * armS],
+      footL: [0.10, lift(uL, Lh), sw(uL)], footR: [-0.10, lift(uR, Lh), sw(uR)],
+      handTL: [0.10 + 0.07 * run, -0.035 + 0.14 * run, 0.15 - arms * armS],
+      handTR: [-0.10 - 0.07 * run, -0.035 + 0.14 * run, 0.15 + arms * armS],
       fistL: 0.7 + 0.3 * run, fistR: 0.7 + 0.3 * run,
-      jaw: 0.12 + 0.3 * run, tongue: 0.03 + 0.2 * run, tongueWave: t * (4 + 4 * run),
+      spreadL:.45,spreadR:.45,jaw: 0.20 + 0.55 * run, tongue: 0.03 + 0.2 * run, tongueWave: t * (4 + 4 * run),
     };
     // ---------- airborne ----------
     const vy = (this.vyH || 0);
@@ -492,7 +492,7 @@ class VenomAnimator {
       hips: [0, -0.02, 0],
       spine: [0.12 + 0.1 * (1 - rise), 0, 0], spine1: [0.1, 0, 0], head: [-0.15, 0, 0],
       footL: [0.04, 0.12 + 0.03 * rise, 0.1 + 0.05 * rise], footR: [-0.04, 0.09, -0.08],
-      handTL: [0.12, 0.28 + 0.1 * rise, 0.12], handTR: [-0.12, 0.28 + 0.1 * rise, 0.12],
+      handTL: [0.24, 0.2 + 0.16 * rise, 0.22], handTR: [-0.24, 0.2 + 0.16 * rise, 0.22],
       poleL: [1, -0.3, -0.5], poleR: [-1, -0.3, -0.5], fistL: 0.8, fistR: 0.8, spreadL: 0.4, spreadR: 0.4, jaw: 0.5, tongue: 0.3,
     };
     const out = venomNeutralPose();

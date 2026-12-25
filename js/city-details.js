@@ -10,11 +10,13 @@ window.decorateCity = function(T,S,roofs,B,N,P){
     obj.position.set(x,y,z);obj.rotation.set(0,rot,0);obj.scale.set(w,h,d);obj.updateMatrix();
     a.push([obj.matrix.clone(),c]);
   }
+  const key=(x,z)=>x.toFixed(2)+','+z.toFixed(2), byCenter=new Map();
+  for(const b of B){const k=key((b.x0+b.x1)/2,(b.z0+b.z1)/2);let list=byCenter.get(k);if(!list)byCenter.set(k,list=[]);list.push(b)}
   for(const r of roofs){
     if(Math.abs(r.x-256)<31&&Math.abs(r.z-256)<31)continue;
     if(r.h>150||r.w<12||r.d<12)continue;
     // Crowned towers have a smaller upper roof. Use the actual collision footprint.
-    const top=B.find(b=>Math.abs(b.h-r.h)<.01&&Math.abs((b.x0+b.x1)/2-r.x)<.01&&Math.abs((b.z0+b.z1)/2-r.z)<.01);
+    const candidates=byCenter.get(key(r.x,r.z))||[],top=candidates.find(b=>Math.abs(b.h-r.h)<.01);
     if(!top)continue;
     const w=top.x1-top.x0,d=top.z1-top.z0,h=r.h,x=r.x,z=r.z;
     if(w<10||d<10)continue;
@@ -29,7 +31,7 @@ window.decorateCity = function(T,S,roofs,B,N,P){
     if(rand()<.46){box(x+w*.32,h+.11,z+d*.32,2.4,.2,1.5,0x142b48,-.15);
       for(let q=0;q<4;q++)box(x+w*.32-.85+q*.56,h+.23,z+d*.32,.035,.045,1.38,0x97b5cf,-.15)}
     // Facade entrance, canopy and vertical structural mullions on street-facing side.
-    const bx=B.find(b=>Math.abs((b.x0+b.x1)/2-x)<.01&&Math.abs((b.z0+b.z1)/2-z)<.01&&!b.y0);
+    const bx=candidates.find(b=>!b.y0);
     if(!bx)continue;
     const bd=bx.z1-bx.z0,bw=bx.x1-bx.x0,side=z%64<32?-1:1,front=z+side*(bd/2+.035);
     box(x,1.55,front,3.25,3.1,.11,0x253d4d);
