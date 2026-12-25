@@ -1,0 +1,38 @@
+/* Only the in-game entry / pause screen is redesigned. */
+#ov{z-index:95;display:flex;flex-direction:row;justify-content:flex-start;align-items:stretch;text-align:left;overflow:auto;box-sizing:border-box;padding:clamp(20px,5vw,76px);background:linear-gradient(100deg,rgba(6,10,18,.98) 0%,rgba(9,15,25,.96) 33%,rgba(12,18,30,.73) 55%,rgba(8,12,20,.20) 100%);touch-action:pan-y;line-height:1.35;color:#f4f7fb}
+#ov::after{content:none!important}
+#ov .entry{width:min(490px,100%);margin:auto 0;display:flex;flex-direction:column;gap:18px}
+#ov .eyebrow{font:700 11px system-ui,sans-serif;letter-spacing:.24em;color:#95a4b9;display:flex;align-items:center;gap:10px}
+#ov .eyebrow:before{content:"";width:32px;height:2px;background:#ee3b4e}
+#ov h1{font:400 clamp(55px,9vw,105px)/.84 'Bebas Neue',Impact,sans-serif;letter-spacing:.015em;margin:0;color:#f2f5f8;text-shadow:none}
+#ov h1 span{color:#ef3e52;display:block}
+#ov #ovt{margin:0!important;max-width:100%;font:500 14px/1.5 system-ui;color:#aeb9ca;letter-spacing:0}
+#entryHero{font:700 13px system-ui;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+#entryHero:before{content:"";display:inline-block;width:8px;height:8px;background:#ef3e52;transform:rotate(45deg)}
+#entryFields{display:flex;flex-direction:column;gap:14px;padding:17px 0;border-top:1px solid #ffffff22;border-bottom:1px solid #ffffff22}
+#ov label{font:600 11px system-ui;color:#b4bfd0;letter-spacing:.09em;text-transform:uppercase;display:flex;flex-direction:column;gap:7px}
+#ov input,#ov select{font:600 15px system-ui!important;letter-spacing:.025em!important;color:#f4f6fa;background:#131d2c!important;border:1px solid #42516a!important;border-radius:5px!important;min-height:44px;padding:10px 12px!important;width:100%;box-sizing:border-box;outline:none;text-align:left!important;touch-action:manipulation}
+#ov input:focus,#ov select:focus{border-color:#ff5366!important;box-shadow:0 0 0 2px #ef3e5233}
+#ov button,#ov #chg{font:700 13px system-ui,sans-serif!important;letter-spacing:.06em;border:1px solid #56657a!important;border-radius:5px!important;background:#1b293a!important;color:#fff;padding:13px 15px!important;min-height:44px;cursor:pointer;touch-action:manipulation;text-decoration:none;box-sizing:border-box;text-align:center;margin:0!important}
+#ov button:hover,#ov #chg:hover{background:#2e4058!important}
+#ov button.primary{background:#e82e43!important;border-color:#ee5364!important;font-size:14px!important;min-height:54px;width:100%;box-shadow:0 8px 30px #e82e4329}
+#ov button.primary:hover{background:#ff4960!important}
+#ov .entryrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#ov #mpPanel{width:100%;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;gap:10px!important;align-items:stretch!important}
+#ov #mpPanel .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ov #mpPanel #mpOff{gap:10px!important}
+#ov #mpMsg{font:500 12px system-ui;letter-spacing:0;color:#f7c77a;min-height:0}
+#ov #mpMsg:empty{display:none}
+#ov .room-line{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+#ov .room-line button{white-space:nowrap}
+#ov .entry-note{font:500 11px/1.5 system-ui;color:#9cabc0}
+#ov details{font:500 12px/1.7 system-ui;color:#adb9cc;max-height:32vh;overflow:auto;touch-action:pan-y}
+#ov summary{font-weight:700;cursor:pointer;color:#dce4f1}
+#ov[data-state="pause"] h1 span{display:inline;color:#f2f5f8}
+#ov[data-state="pause"] #spawnLabel{display:none}
+#ov[data-state="pause"] #entryHero:before{background:#e0b859}
+#ov[data-state="pause"] .entry{gap:12px}
+#ov[data-state="title"] #resumeControls,#ov[data-state="pause"] #startControls{display:none}
+#ov ~ canvas{z-index:0}
+@media(max-width:700px){#ov{background:linear-gradient(90deg,#080e19ed,#101927d9);padding:20px max(18px,env(safe-area-inset-left));overflow:auto}#ov .entry{width:min(480px,100%);margin:auto}#ov h1{font-size:clamp(48px,12vw,78px)}}
+@media(max-height:540px) and (orientation:landscape){#ov{padding:16px 36px}#ov .entry{width:min(760px,100%);display:grid;grid-template-columns: .9fr 1.1fr;align-items:start;gap:12px 28px}#ov .entryhead{grid-column:1;grid-row:1/4}#ov #entryFields{grid-column:2;padding:0;border:0;gap:8px}#ov #startControls,#ov #resumeControls{grid-column:2}#ov details{grid-column:1;max-height:110px}#ov h1{font-size:65px}#ov .entry-note{display:none}#ov .entryrow{gap:6px}#ov button,#ov input,#ov select{min-height:37px!important;padding:8px 10px!important}#ov button.primary{min-height:42px!important}#ov label{gap:4px}}
