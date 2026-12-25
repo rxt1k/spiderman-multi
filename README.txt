@@ -1,8 +1,8 @@
-SPIDER FINAL V3 — OPEN WORLD
+SPIDER FINAL V4 — OPEN WORLD
 ==========================
 
 INSTALL
-Extract the ZIP. Open the spiderfinalv3 directory in VS Code and use Live
+Extract the ZIP. Open the spiderfinalv4 directory in VS Code and use Live
 Server, or run: python -m http.server 8000
 Open http://localhost:8000/index.html. You can deploy all files to Netlify.
 Do not use file://; the model loader requires HTTP. The locally bundled
@@ -14,10 +14,19 @@ WHAT'S NEW
 - Venom's provided skeletal IK animator, combo attacks, tendrils, tongue lash,
   needle volley, shield, rage, camouflage, terror roar, leap and tendril swing.
   No part of his separate demo UI or demo arena is included.
-- Momentum-based swinging restored from V1, with stronger launch, forward
-  acceleration, higher speed cap, building anchors, reeling and automatic
-  chaining while E is held. Release E to preserve and boost rising momentum.
-  This is tuned arcade physics rather than a real-world physics simulator.
+- V4 traversal engine replaces the V3 swinging solver, while keeping the
+  rest of the game. Building-face anchors are selected by visibility, heading,
+  elevation and a short predicted movement path.
+- Unilateral cable distance constraint with tangential pumping, automatic
+  chaining on rising arcs, preserved release velocity, high-speed air control,
+  stronger ground launch and low-clearance reeling. Swing cap is 112 m/s,
+  free-flight cap is 104 m/s (existing slingshot can exceed these).
+- Collision prediction and swept collision, wall sliding, stabilized swing
+  heading, smooth pose transitions and speed-based camera FOV. Traversal is
+  stepped at up to 120 Hz and is independent of spider-sense slow motion.
+- Real surfaces only: when too high or far from buildings, the player remains
+  airborne until an eligible facade is in range; no invisible sky anchors.
+  This is original assisted arcade pendulum physics, not a literal simulator.
 - Local original web-shot WAV, plus procedural fallback, wind, cable resonance,
   release, impact and footstep SFX. Audio starts on a user gesture.
 - New angular start/pause menu, character changing in-place, separate controls
@@ -37,7 +46,7 @@ WHAT'S NEW
 
 CONTROLS
 WASD / stick: move; mouse / drag: camera; Shift: sprint/dive; Space: jump
-and double jump; E (hold): web/tendril swing; Q: zip; Z / ]: reel in/out;
+and double jump; E (hold): launch and chain web/tendril swings; release E on the rise to carry momentum; Q: zip; Z / ]: reel in/out;
 F: web shot; C: melee; V: slam; B: barrage; K: slingshot; U: sense;
 G: air trick; M: map; Y: ping; F2: cinematic HUD; ESC: pause.
 1–8 weather, R recenter, T day/night cycle. Mobile buttons cover common actions.
@@ -54,6 +63,7 @@ js/venom-kit.js: supplied Venom rig, animator and abilities (adapted)
 js/venom-integration.js: integration of rig and abilities into the city
 js/crowd-models.js: custom articulated human meshes
 js/swing-audio.js: procedural sound design
+js/traversal.js: isolated V4 swinging physics, anchor selection and collision
 js/landmarks.js: original futuristic tower
 js/pause-settings.js: pause controls
 css/: game menu styling
@@ -65,6 +75,7 @@ https://sketchfab.com/3d-models/venom-textured-rigged-75864609e3c84ba093ada632eb
 https://creativecommons.org/licenses/by/4.0/
 The supplied model file is unchanged, with rig and effects adapted in code.
 
-V3 smoke-check: local model loading, start, simulated swing, pause, and hero
-switching. Live room-to-room multiplayer and mobile performance have not been
-verified. Original Supabase service must be available.
+V4 local checks: multiple simulated 8-second traversal scenarios from rooftops,
+street intersections, an alley and a high fall; rendered keyboard test of
+hold-E attachment and release. Live multiplayer/mobile-device performance
+and subjective gameplay feel on the user's hardware remain unverified.

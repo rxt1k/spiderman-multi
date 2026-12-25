@@ -16,7 +16,7 @@ window.createSwingAudio=function(ac){
  function tone(freq,end,dur,vol){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);g.gain.setValueAtTime(Math.max(.0001,vol),t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur);o.onended=()=>{o.disconnect();g.disconnect()}}
  return {
   update(speed,alt,attached,tension,weather,muted,playing){
-   const active=playing&&!muted?1:0,s=Math.min(1,speed/57);
+   const active=playing&&!muted?1:0,s=Math.min(1,speed/90);
    set(master.gain,active*.7);set(wind.g.gain,s*s*.31);set(wind.f.frequency,280+1700*s);set(rush.g.gain,Math.max(0,s-.30)*.19);set(cable.g.gain,attached?Math.min(.08,tension*.0018):0);set(cable.f.frequency,200+Math.min(1100,tension*12));
    set(road.g.gain,.13*Math.exp(-Math.max(0,alt)/43));set(rain.g.gain,weather*.11);
   },
