@@ -1,38 +1,52 @@
-/* Only the in-game entry / pause screen is redesigned. */
-#ov{z-index:95;display:flex;flex-direction:row;justify-content:flex-start;align-items:stretch;text-align:left;overflow:auto;box-sizing:border-box;padding:clamp(20px,5vw,76px);background:linear-gradient(100deg,rgba(6,10,18,.98) 0%,rgba(9,15,25,.96) 33%,rgba(12,18,30,.73) 55%,rgba(8,12,20,.20) 100%);touch-action:pan-y;line-height:1.35;color:#f4f7fb}
+/* V3 pause overlay: game-native typography and an angular navigation rail. */
+#ov{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:flex-start;overflow:auto;box-sizing:border-box;padding:clamp(20px,5vw,80px);background:linear-gradient(100deg,#090b10fa 0%,#101019f2 31%,#111620a0 59%,#09101b26 100%);text-align:left;touch-action:pan-y;color:#fff}
 #ov::after{content:none!important}
-#ov .entry{width:min(490px,100%);margin:auto 0;display:flex;flex-direction:column;gap:18px}
-#ov .eyebrow{font:700 11px system-ui,sans-serif;letter-spacing:.24em;color:#95a4b9;display:flex;align-items:center;gap:10px}
-#ov .eyebrow:before{content:"";width:32px;height:2px;background:#ee3b4e}
-#ov h1{font:400 clamp(55px,9vw,105px)/.84 'Bebas Neue',Impact,sans-serif;letter-spacing:.015em;margin:0;color:#f2f5f8;text-shadow:none}
-#ov h1 span{color:#ef3e52;display:block}
-#ov #ovt{margin:0!important;max-width:100%;font:500 14px/1.5 system-ui;color:#aeb9ca;letter-spacing:0}
-#entryHero{font:700 13px system-ui;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
-#entryHero:before{content:"";display:inline-block;width:8px;height:8px;background:#ef3e52;transform:rotate(45deg)}
-#entryFields{display:flex;flex-direction:column;gap:14px;padding:17px 0;border-top:1px solid #ffffff22;border-bottom:1px solid #ffffff22}
-#ov label{font:600 11px system-ui;color:#b4bfd0;letter-spacing:.09em;text-transform:uppercase;display:flex;flex-direction:column;gap:7px}
-#ov input,#ov select{font:600 15px system-ui!important;letter-spacing:.025em!important;color:#f4f6fa;background:#131d2c!important;border:1px solid #42516a!important;border-radius:5px!important;min-height:44px;padding:10px 12px!important;width:100%;box-sizing:border-box;outline:none;text-align:left!important;touch-action:manipulation}
-#ov input:focus,#ov select:focus{border-color:#ff5366!important;box-shadow:0 0 0 2px #ef3e5233}
-#ov button,#ov #chg{font:700 13px system-ui,sans-serif!important;letter-spacing:.06em;border:1px solid #56657a!important;border-radius:5px!important;background:#1b293a!important;color:#fff;padding:13px 15px!important;min-height:44px;cursor:pointer;touch-action:manipulation;text-decoration:none;box-sizing:border-box;text-align:center;margin:0!important}
-#ov button:hover,#ov #chg:hover{background:#2e4058!important}
-#ov button.primary{background:#e82e43!important;border-color:#ee5364!important;font-size:14px!important;min-height:54px;width:100%;box-shadow:0 8px 30px #e82e4329}
-#ov button.primary:hover{background:#ff4960!important}
-#ov .entryrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#ov #mpPanel{width:100%;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;gap:10px!important;align-items:stretch!important}
-#ov #mpPanel .r{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#ov #mpPanel #mpOff{gap:10px!important}
-#ov #mpMsg{font:500 12px system-ui;letter-spacing:0;color:#f7c77a;min-height:0}
-#ov #mpMsg:empty{display:none}
-#ov .room-line{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
-#ov .room-line button{white-space:nowrap}
-#ov .entry-note{font:500 11px/1.5 system-ui;color:#9cabc0}
-#ov details{font:500 12px/1.7 system-ui;color:#adb9cc;max-height:32vh;overflow:auto;touch-action:pan-y}
-#ov summary{font-weight:700;cursor:pointer;color:#dce4f1}
-#ov[data-state="pause"] h1 span{display:inline;color:#f2f5f8}
-#ov[data-state="pause"] #spawnLabel{display:none}
-#ov[data-state="pause"] #entryHero:before{background:#e0b859}
-#ov[data-state="pause"] .entry{gap:12px}
-#ov[data-state="title"] #resumeControls,#ov[data-state="pause"] #startControls{display:none}
-#ov ~ canvas{z-index:0}
-@media(max-width:700px){#ov{background:linear-gradient(90deg,#080e19ed,#101927d9);padding:20px max(18px,env(safe-area-inset-left));overflow:auto}#ov .entry{width:min(480px,100%);margin:auto}#ov h1{font-size:clamp(48px,12vw,78px)}}
-@media(max-height:540px) and (orientation:landscape){#ov{padding:16px 36px}#ov .entry{width:min(760px,100%);display:grid;grid-template-columns: .9fr 1.1fr;align-items:start;gap:12px 28px}#ov .entryhead{grid-column:1;grid-row:1/4}#ov #entryFields{grid-column:2;padding:0;border:0;gap:8px}#ov #startControls,#ov #resumeControls{grid-column:2}#ov details{grid-column:1;max-height:110px}#ov h1{font-size:65px}#ov .entry-note{display:none}#ov .entryrow{gap:6px}#ov button,#ov input,#ov select{min-height:37px!important;padding:8px 10px!important}#ov button.primary{min-height:42px!important}#ov label{gap:4px}}
+#ov .entry{position:relative;display:grid;grid-template-columns:minmax(270px,365px) minmax(240px,380px);gap:32px;align-items:start;width:min(810px,100%);margin:auto 0}
+#ov .entryhead{grid-column:1;grid-row:1;align-self:start}
+#ov .eyebrow{color:#d4d4d8;font:700 12px/1.1 Arial,sans-serif;letter-spacing:.25em;border-left:4px solid #ec3046;padding-left:10px;margin-bottom:16px}
+#ov h1{color:#fff;font:400 clamp(65px,8.6vw,125px)/.8 'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:-.015em;margin:0 0 15px;text-shadow:3px 3px 0 #0a0a0c;transform:skew(-4deg);transform-origin:left}
+#ov h1 span{display:block;color:#fc344c}
+#ov #entryHero{font:700 13px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#ddd;display:flex;align-items:center;gap:9px}
+#entryHero:before{content:"";width:12px;height:3px;background:#f53149}
+#ov #ovt{display:none}
+#ov #startControls,#ov #resumeControls{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:2px}
+#ov[data-state=title] #resumeControls,#ov[data-state=pause] #startControls{display:none!important}
+#ov .entryrow{display:contents}
+#ov button,#ov a{font:700 19px/1 'Rajdhani','Arial Narrow',Arial,sans-serif!important;text-transform:uppercase;text-decoration:none;letter-spacing:.055em;border:0!important;border-radius:0!important;background:transparent!important;color:#e3e4e9;min-height:42px;cursor:pointer;touch-action:manipulation;text-align:left;margin:0!important;padding:12px 16px!important;display:block;box-sizing:border-box;position:relative}
+#ov button:hover,#ov button:focus-visible,#ov a:hover,#ov .selected{background:linear-gradient(90deg,#e3253f,#b8112a)!important;color:white;outline:none;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+#ov button.primary{font-size:25px!important;background:linear-gradient(90deg,#e7253d,#b3112b)!important;border-left:5px solid #fff!important;clip-path:polygon(0 0,100% 0,95% 100%,0 100%);padding:14px 16px!important;color:#fff}
+#ov button:disabled{opacity:.45}
+#ov #entryFields,#ov #menuDetails{grid-column:2;grid-row:1/3;align-self:center;border-left:2px solid #ed3046;background:linear-gradient(100deg,#12141beb,#141923c9);padding:22px;min-width:0;box-sizing:border-box;box-shadow:8px 12px 30px #0004}
+#ov #entryFields{display:flex;flex-direction:column;gap:14px}
+#ov[data-state=pause] #entryFields{display:none}
+#ov[data-state=pause] #entryFields.show-room{display:flex}
+#ov[data-state=pause] #entryFields.show-room #spawnLabel{display:none}
+#ov[data-state=title] #menuDetails,#ov #menuDetails[hidden],#ov #entryHelp[hidden]{display:none!important}
+#ov label{display:flex;flex-direction:column;gap:6px;font:700 11px/1.2 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#c5c8d1}
+#ov input,#ov select{font:600 15px/1.2 Arial,sans-serif!important;background:#080b11!important;color:#fff;border:0!important;border-bottom:2px solid #676a73!important;border-radius:0!important;padding:11px!important;min-height:42px;box-sizing:border-box;width:100%;outline:none;text-align:left!important}
+#ov input:focus,#ov select:focus{border-color:#ff3f57!important}
+#ov input[type=range]{padding:0!important;min-height:24px;accent-color:#ed3046}
+#ov #mpPanel{margin:8px 0 0!important;padding:10px 0 0!important;border:0!important;border-top:1px solid #ffffff26!important;background:none!important;align-items:stretch!important;min-width:0!important;width:100%;gap:8px!important;border-radius:0!important}
+#ov #mpPanel .r{gap:6px}
+#ov #mpPanel button{background:#29303a!important;font-size:13px!important;min-height:38px;white-space:nowrap}
+#ov #mpPanel button:hover{background:#e3253f!important}
+#ov #mpMsg{color:#ffd88a;font:12px Arial,sans-serif}
+#ov #entryHelp{display:none}
+#ov #menuDetails #entryHelp{display:block;border:0!important;padding:0!important;font:500 13px/1.6 Arial,sans-serif;color:#e0e2e6;max-height:60vh;overflow:auto}
+#ov #entryHelp summary{display:none}
+#ov .detailTitle{font:700 26px/1 'Rajdhani',Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;margin:0 0 15px}
+#ov #pauseSettings{display:flex!important;flex-direction:column;gap:5px}
+#ov #pauseSettings button{font-size:15px!important;background:#ffffff0c!important;min-height:34px!important;padding:10px!important}
+#ov #pauseSettings button:hover{background:#b3112b!important}
+#ov .hero-choice{display:flex;align-items:center;gap:12px;font-size:15px!important;border-bottom:1px solid #ffffff1f!important;width:100%}
+#ov .hero-choice::before{content:"";background:var(--suit,#ddd);width:12px;height:26px;flex:none;transform:skew(-12deg)}
+#ov .current-hero{color:#ff7183}
+#ov .hero-choice.current-hero::after{content:"EQUIPPED";margin-left:auto;color:#fff;font:700 9px Arial;letter-spacing:1px}
+#ov #heroStatus{font:12px Arial;color:#ddd;margin-top:10px;min-height:14px}
+#ov[data-state=pause] h1{font-size:clamp(60px,8vw,105px)!important}
+#ov[data-state=pause] .entry{width:min(810px,100%)!important;gap:18px 32px!important}
+@media(max-width:600px) and (orientation:portrait){#ov{padding:22px;align-items:flex-start;background:linear-gradient(110deg,#11131af7,#101521bb)}#ov .entry,#ov[data-state=pause] .entry{display:flex!important;flex-direction:column;width:100%!important;gap:16px!important;margin:auto 0}#ov .entryhead,#ov #entryFields,#ov #menuDetails,#ov #startControls,#ov #resumeControls{width:100%}#ov h1{font-size:68px!important}#ov #entryFields,#ov #menuDetails{padding:14px}#ov button,#ov a{min-height:39px;padding:9px 12px!important}#ov[data-state=title] #entryFields{order:1}#ov[data-state=title] #startControls{order:2}}
+@media(max-height:540px) and (orientation:landscape){#ov{padding:12px 24px;align-items:flex-start}#ov .entry,#ov[data-state=pause] .entry{display:grid!important;grid-template-columns:minmax(190px, .9fr) minmax(220px,1.1fr)!important;gap:10px 24px!important;margin:auto 0}#ov h1,#ov[data-state=pause] h1{font-size:55px!important;margin:0 0 5px}#ov .eyebrow{margin-bottom:8px;font-size:9px}#ov #entryHero{font-size:10px}#ov button,#ov a{font-size:14px!important;min-height:30px;padding:7px 10px!important}#ov button.primary{font-size:18px!important;min-height:34px;padding:8px 10px!important}#ov #entryFields,#ov #menuDetails{grid-column:2!important;grid-row:1/3!important;padding:12px;max-height:88vh;overflow:auto}#ov #entryFields{gap:8px}#ov #resumeControls,#ov #startControls{grid-column:1!important;grid-row:2!important}#ov input,#ov select{min-height:32px;padding:6px!important}#ov .detailTitle{font-size:20px;margin-bottom:8px}}
+#ov .room-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}
+#ov .room-line button{padding:10px!important}
+#ov #entryHelp .venomHelp[hidden]{display:none}

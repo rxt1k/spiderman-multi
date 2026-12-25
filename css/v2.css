@@ -1,0 +1,23 @@
+#venomToggle{right:14px;top:calc(96px + env(safe-area-inset-top));font-size:11px;letter-spacing:.08em;padding:0 11px;height:35px;background:#151226b0;border:1px solid #9b83e4;display:none}
+#venomPowers{position:fixed;z-index:90;right:max(14px,env(safe-area-inset-right));top:calc(138px + env(safe-area-inset-top));width:min(390px,calc(100vw - 28px));max-height:calc(100dvh - 170px);overflow:auto;touch-action:pan-y;padding:12px;background:#0d1424ed;border:1px solid #8091b8;border-radius:7px;box-shadow:0 10px 30px #0008;font:600 12px system-ui}
+#venomPowers[hidden]{display:none!important}
+.vphead{display:flex;align-items:center;justify-content:space-between;letter-spacing:.14em;color:#dbd5ef;margin-bottom:8px}
+.vphead button,.vpgrid button{background:#1e293d;border:1px solid #5d6b89;color:#ecf1fa;border-radius:5px;font:600 12px system-ui;padding:9px;cursor:pointer}
+.vphead button{font-size:17px;min-width:36px}
+.vpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vpgrid button{display:flex;justify-content:space-between;gap:7px;align-items:center;text-align:left;min-height:38px}
+.vpgrid button small{color:#cab7ff}
+.vpgrid button:disabled{opacity:.45;cursor:not-allowed}
+.venomHelp{color:#c4b9ed}
+#gh{font-size:10px!important;letter-spacing:.025em}
+#grade{background:radial-gradient(ellipse at center,transparent 58%,#0409152c 100%)!important}
+#mPause{z-index:34}
+@media(pointer:coarse),(max-width:900px){
+  #venomToggle{right:calc(env(safe-area-inset-right) + 104px);top:calc(env(safe-area-inset-top) + 52px);height:40px;font-size:10px;max-width:76px}
+  #venomPowers{top:calc(env(safe-area-inset-top) + 99px);max-height:calc(100dvh - 118px)}
+  #mmTools{max-width:185px;flex-wrap:wrap}
+  #mobileActions{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+  body{overscroll-behavior:none}
+  #ov{touch-action:pan-y}
+}
+body.photo-mode #gh,body.photo-mode #wxB,body.photo-mode #mmTools,body.photo-mode #mmWrap,body.photo-mode #nt,body.photo-mode #ar,body.photo-mode #toast,body.photo-mode #venomToggle,body.photo-mode #mobileActions,body.photo-mode #joyBase{visibility:hidden!important}

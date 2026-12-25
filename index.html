@@ -86,6 +86,9 @@ body.n #cgrid{gap:12px}body.n .card{height:clamp(110px,17vh,150px)}
 body.n #plate{right:0;left:0;text-align:center;bottom:auto;top:calc(var(--st) + 82px)}body.n #pnm{font-size:clamp(28px,8vw,44px)}body.n #psb{font-size:12px}
 body.n #credit{font-size:8px;bottom:calc(var(--sb) + 4px);left:12px;right:12px;max-width:none}
 @media (max-height:520px){#logo span{font-size:34px}#logo small{display:none}.cb{font-size:32px;margin-bottom:14px}.cb .in{padding:8px 16px 6px 18px}.cb em{display:none}.panel{top:56%}.card{height:100px}#cgrid{gap:10px}#chars .hd{font-size:20px;margin-bottom:8px}#plate{bottom:calc(var(--sb) + 5vh)}#pnm{font-size:30px}#credit{display:none}}
+#cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{height:clamp(130px,18vh,190px)}.card b{font-size:14px}.card:nth-child(5){--r:1.2deg}
+body.n #cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.n .card{height:clamp(85px,13vh,140px)}
+@media(max-height:520px){.card,body.n .card{height:82px}#cgrid{gap:6px}#chars .hd{margin:0 0 8px}}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="vig"></div><div id="flash"></div><div id="fade"></div>
@@ -160,6 +163,7 @@ window.__svStrip=strip;
 })();
 
 </script>
+<script src="js/venom-kit.js"></script>
 <script>
 (function(){
 'use strict';
@@ -168,7 +172,8 @@ const CH=[
  {id:'spiderman',name:'SPIDER-MAN',sub:'PETER PARKER',tag:'THE ORIGINAL',ac:'#e8283a'},
  {id:'india',name:'SPIDER-MAN INDIA',sub:'PAVITR PRABHAKAR',tag:'MUMBATTAN',ac:'#ff9a1f'},
  {id:'miles',name:'MILES MORALES',sub:'ACROSS THE SPIDER-VERSE',tag:'BROOKLYN',ac:'#ff2d46'},
- {id:'gwen',name:'SPIDER-GWEN',sub:'GWEN STACY \u00b7 GHOST-SPIDER',tag:'EARTH-65',ac:'#ff4fb0'}
+ {id:'gwen',name:'SPIDER-GWEN',sub:'GWEN STACY \u00b7 GHOST-SPIDER',tag:'EARTH-65',ac:'#ff4fb0'},
+ {id:'venom',name:'VENOM',sub:'EDDIE BROCK',tag:'SYMBIOTE',ac:'#a78bfa'}
 ];
 const PI=Math.PI,TAU=PI*2;
 const lerp=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>x<a?a:x>b?b:x,sat=x=>x<0?0:x>1?1:x;
@@ -264,6 +269,7 @@ const waiters=[];
 function loadModel(i,done){const m=M[i];if(m.ready){done&&done();return}if(done)waiters.push([i,done]);if(m.loading)return;m.loading=true;
  const fin=()=>{m.loading=false;for(let k=waiters.length-1;k>=0;k--)if(waiters[k][0]===i){const f=waiters[k][1];waiters.splice(k,1);try{f()}catch(e){console.error(e)}}};
  try{new T.GLTFLoader().load('models/'+m.c.id+'.glb',gl=>{
+  if(m.c.id==='venom'){try{const v=new VenomKit(gl,{height:1.88,preview:true,castShadow:false});const g=new T.Group();g.add(v.root);g.visible=false;HG.add(g);m.g=g;m.venom=v;m.mix={update(dt){v.poseOnly(dt,{air:m.st==='drop'||m.st==='exit'})}};m.mix.update(.03);m.ready=true;fin();return}catch(e){console.error('Venom preview',e);m.failed=true;fin();return}}
   const root=gl.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt&&mt.map){mt.map.encoding=T.LinearEncoding;mt.map.anisotropy=4;mt.map.needsUpdate=true}}});
   const g=new T.Group();g.add(root);g.visible=false;HG.add(g);m.g=g;m.mix=new T.AnimationMixer(root);
   for(const cl of gl.animations){if(cl.name==='Idle'||cl.name==='Jump')m.A[cl.name]=m.mix.clipAction(cl)}
