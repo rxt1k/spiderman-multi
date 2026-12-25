@@ -1,20 +1,34 @@
-SPIDER FINAL V7 — OPEN WORLD
+SPIDER FINAL V8 — OPEN WORLD
 ==========================
 
 INSTALL
-Extract the ZIP. Open the spiderfinalv7 directory in VS Code and use Live
+Extract the ZIP. Open the spiderfinalv8 directory in VS Code and use Live
 Server, or run: python -m http.server 8000
 Open http://localhost:8000/index.html. You can deploy all files to Netlify.
 Do not use file://; the model loader requires HTTP. The locally bundled
 Three.js libraries work without a CDN. Multiplayer requires internet access
 and the original Supabase project. Use the same version with friends.
 
-WHAT'S NEW IN V7
+WHAT'S NEW IN V8
+- Flash source effects restored: original layered electrical body arcs, trails,
+  sparks, expanding rings, blue overcharge and storm bolts. Thick instanced
+  luminous cores, glow halo, afterimages and crackle audio improve visibility.
+- Flash starts at street level by default; Shift sprints, [ and ] adjust the
+  sprint limit, tight fast circles trigger vortex. E phases through obstacles.
+- Batman rooftop grapple, gliding, animated batarang, smoke and melee poses.
+- Revised camera obstruction handling, especially during fast movement.
+- Three procedural facade families and animated full-length waterfront with
+  additional road bridges. Map uses actual building footprints, parks and
+  waterfront; click to select a destination and confirm travel.
+- Articulated near-crowd elbows/knees, walking and police poses, instanced LOD.
+- Restyled compact HUD, map and menu accents. Spider/Venom physics retained.
+
+V7 FEATURE SET
 - Hidden playable heroes: open Character, type flash or batman in the
   access-code field, then Unlock. Also available under Pause > Change
   Character. Unlocked suits persist locally. Both use supplied static models
   with procedural skeletal animation. Other players receive their model ID
-  and power visuals through the V7 multiplayer channel.
+  and power visuals through the existing multiplayer channel.
 - Flash: Shift sprint, E phase (mobile Phase button), Q slow time, F dash,
   R vortex, G slam, C chain lightning, V storm, Z overcharge, T flight,
   B blink, X Tesla dome, H or click punch, J grab/throw, U throw lightning,
@@ -32,8 +46,8 @@ WHAT'S NEW IN V7
 - Models: Flash supplied by user; source demo credits "flash riggeado" by
   jondaewoong (CC BY 4.0). Its procedural rig is adapted from the supplied
   Flash HTML. Batman uses existing game GLB and its existing rig.
-- All participants should deploy V7. Browser/mobile and live multiplayer
-  behavior are not verified. Not a bug-free guarantee.
+- All participants should deploy the same version. Live multiplayer and
+  physical-device performance have not been measured.
 
 PREVIOUS FEATURE SET
 - Five selectable playable heroes, including the supplied Venom GLB.
@@ -84,13 +98,15 @@ Mobile: ABILITIES opens the same integrated selection controls.
 FILES
 index.html: direct game entry; game.html hosts the unified menu
 game.html: free-roam world, traversal and networking
-models/: original extracted models plus venom.glb
+models/: original extracted models, venom.glb and flash.glb
 js/venom-kit.js: supplied Venom rig, animator and abilities (adapted)
 js/venom-integration.js: integration of rig and abilities into the city
 js/crowd-models.js: custom articulated human meshes
 js/swing-audio.js: procedural sound design
 js/traversal.js: unchanged V4 swinging physics, anchor selection and collision
 js/hero-motion.js: character-specific procedural animation poses
+js/flash-effects.js: adapted supplied Flash visual effects and electrical SFX
+js/secret-heroes.js: hidden hero movement and power integration
 js/combat-fx.js: pooled blood and impact effects
 js/landmarks.js: original futuristic tower
 js/pause-settings.js: pause controls
@@ -103,7 +119,8 @@ https://sketchfab.com/3d-models/venom-textured-rigged-75864609e3c84ba093ada632eb
 https://creativecommons.org/licenses/by/4.0/
 The supplied model file is unchanged, with rig and effects adapted in code.
 
-V7 is delivered without gameplay playtesting, as requested. No guarantee of bug-free operation.
+V8 received a focused local browser smoke check, not full gameplay QA.
+No guarantee of bug-free operation.
 
 Original supplied model credits:
 Models via Sketchfab: “Low poly spiderman” by Captain Capsule (CC-BY 4.0) · “Spiderindia” by FaLiCreative (CC-BY 4.0) · “Miles Morales (Across The Spiderverse)” by Tigerar1 · “Spider- Gwen” by Bully Magraptor (CC-BY 4.0). Optimized & re-rigged for this game.

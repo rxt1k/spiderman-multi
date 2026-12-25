@@ -64,8 +64,8 @@ function rigPose(B,st,rn,spf,air,ph,tm,dt){
  b[11].rotation.x=-hB;b[12].rotation.x=kB;b[13].rotation.x=(hB-kB)*.6;
 }
 function fixMat(m){m=Array.isArray(m)?m[0]:m;const o=m.clone();o.side=T.DoubleSide;
- if(o.map){o.map.encoding=T.sRGBEncoding;o.map.needsUpdate=true;o.emissiveMap=o.map;o.emissive.set(0x262626)}
- else if(o.color&&o.color.r>.95&&o.color.g>.95&&o.color.b>.95){o.color.set(0xffc928);if(o.emissive)o.emissive.set(0x4a3500)}
+ if(o.map){o.map.encoding=T.sRGBEncoding;o.map.needsUpdate=true;o.emissiveMap=o.map;o.emissive.set(0x777777)}
+ else if(o.color&&o.color.r>.95&&o.color.g>.95&&o.color.b>.95){o.color.set(0xffc928);if(o.emissive)o.emissive.set(0x8a6400)}
  if('metalness'in o)o.metalness=0;if('roughness'in o)o.roughness=Math.max(.6,o.roughness);o.needsUpdate=true;return o}
 function procedural(meshes,MG,HERO_H){const tv=new T.Vector3();
  const H=HERO_H,geos=meshes.map(m=>m.geometry.clone().applyMatrix4(m.matrixWorld)),bb=new T.Box3(),box=()=>{bb.makeEmpty();geos.forEach(g=>{g.computeBoundingBox();bb.union(g.boundingBox)});return bb};
@@ -85,7 +85,7 @@ function procedural(meshes,MG,HERO_H){const tv=new T.Vector3();
   for(const i of[5,7]){const a=bones[i].aa;if(a)bones[i].quaternion.setFromAxisAngle(tv.set(a[0],a[1],a[2]),a[3])}};
  MG.anim(0,0,0,0,0);return MG}
 
-return function(gl){const group=new T.Group(),meshes=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});procedural(meshes,group,1.95);let time=0,phase=0;return {root:group,pose(dt,s){time+=dt;phase+=dt*Math.min(19,Math.max(4,s.speed*.5))*Math.min(1,s.speed/3);group.anim(Math.min(1,s.speed/9),s.speed>20,s.air,phase,time)}}}
+return function(gl){const group=new T.Group(),meshes=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});procedural(meshes,group,1.95);let time=0,phase=0;return {root:group,pose(dt,s){time+=dt;phase+=dt*Math.min(19,Math.max(4,s.speed*.5))*Math.min(1,s.speed/3);group.anim(Math.min(1,s.speed/9),s.speed>20,s.air&&!s.wall,phase,time);group.rotation.x+=( (s.wall?-1.12:s.air&&s.speed>20?.22:0)-group.rotation.x)*Math.min(1,dt*12)}}}
 })();
 const mkBat=(()=>{const BN=['root','spine','chest','head','thighL','shinL','footL','thighR','shinR','footR','armL','foreL','armR','foreR'];
 const BP=[-1,0,1,2,0,4,5,0,7,8,2,10,2,12];
@@ -142,7 +142,7 @@ function poseFor(c,o,B){
  else if(st==='zip'){
   if(c.zipT<.32){const q=sm(0,.18,c.zipT);idle();S(iAR,-1.5*q-.1,0,-.2*q);S(iER,-.1*q-.35*(1-q),0,0);S(iAL,.3*q-.1,0,.1);S(iEL,-1.5*q,0,0);
    S(iTL,-.35*q,0,.05);S(iSL,.35*q,0,0);S(iTR,.3*q,0,-.1);S(iSR,.2*q,0,0);S(iCH,.1,-.25*q,0);S(iR,0,.2*q,0);B.lean=.12*q;B.cape=.3}
-  else{S(iAR,-2.8,0,-.1);S(iER,-.1,0,0);S(iAL,.6,0,.3);S(iEL,-.6,0,0);S(iTL,.45,0,.1);S(iSL,.7,0,0);S(iTR,.55,0,-.1);S(iSR,.9,0,0);S(iFL,.5,0,0);S(iFR,.5,0,0);S(iHD,-.7,0,0);B.lean=.95;B.cape=1.3;B.spread=.2;B.rip=.12}}
+  else{S(iAR,-2.8,0,-.1);S(iER,-.1,0,0);S(iAL,.6,0,.3);S(iEL,-.6,0,0);S(iTL,.45,0,.1);S(iSL,.7,0,0);S(iTR,.55,0,-.1);S(iSR,.9,0,0);S(iFL,.5,0,0);S(iFR,.5,0,0);S(iHD,-.7,0,0);B.lean=.60;B.cape=.54;B.spread=.05;B.rip=.09}}
  else if(st==='climb'){const k=Math.sin(t*10);S(iAL,-2.6-.25*k,0,.1);S(iAR,-2.6+.25*k,0,-.1);S(iEL,-.25,0,0);S(iER,-.25,0,0);
   S(iTL,-.6-.4*k,0,.05);S(iSL,.8-.4*k,0,0);S(iTR,-.6+.4*k,0,-.05);S(iSR,.8+.4*k,0,0);S(iCH,-.1,Math.sin(t*5)*.08,0);S(iHD,-.35,0,0);B.lean=-.12;B.cape=.12;B.py=k*.02}
  else if(st==='leave'){glide(1);B.lean=.5}
@@ -170,7 +170,8 @@ function poseFor(c,o,B){
   const q=c.throwQ,w=sm(0,.4,q),f=sm(.42,.62,q);idle();
   S(iAR,-.3*w-1.3*f,0,-1.4*w*(1-f)-.2*f);S(iER,-1.3*w*(1-f)-.1*f,0,0);S(iAL,-.5,0,.2);S(iEL,-1.4,0,0);
   S(iCH,.1,-.4*w+.7*f,0);S(iR,0,-.2*w+.3*f,0);S(iHD,.05,.2*w-.3*f,0);S(iTL,-.25,0,.05);S(iSL,.3,0,0);S(iTR,.2,0,-.05);B.lean=.1+.1*f;B.cape=.3}
- else if(c.air){glide(1)}
+ else if(c.air){if(c.glide)glide(1);else{idle();S(iAL,-.28,0,.57);S(iAR,-.28,0,-.57);S(iEL,-.55,0,0);S(iER,-.55,0,0);S(iTL,-.48,0,.05);S(iTR,.22,0,-.05);S(iSL,.8,0,0);S(iSR,.5,0,0);B.lean=.16;B.cape=.62;B.rip=.1}}
+ else if(c.land>0){const l=c.land;idle();S(iTL,-.62*l,0,.04);S(iTR,-.62*l,0,-.04);S(iSL,1.1*l,0,0);S(iSR,1.1*l,0,0);S(iAL,-.45*l,0,.35*l);S(iAR,-.45*l,0,-.35*l);B.lean=.42*l;B.py=-.22*l;B.cape=.25}
  else{
   idle();
   if(mv>0){
@@ -232,7 +233,7 @@ function updateCape(c,t,lift,spread,rip){
   pa[i*3]=x;pa[i*3+1]=y+Ay;pa[i*3+2]=z+Az}
  c.pa.needsUpdate=true;const g=c.m.geometry;g.computeVertexNormals();g.attributes.normal.needsUpdate=true}
 
-return function(gl){const group=new T.Group(),k=buildSkinned(gl,group),pivot=new T.Group();pivot.add(group);let ph=0,t=0,cp=0;return {root:pivot,pose(dt,s){t+=dt;ph+=dt*6.283*Math.min(2.5,.55+.18*s.speed);const c=k.ctx;c.st=s.grapple?'zip':'chase';c.sp=s.speed;c.ph=ph;c.air=s.air;c.atkT=s.attack||0;c.atkN=1;c.throwQ=-1;c.zipT=s.grapple?.5:0;c.t=t;poseFor(c,k.tgt,k.P);const a=1-Math.exp(-16*dt);for(let i=0;i<NB;i++){const j=i*3;for(let z=0;z<3;z++)k.cur[j+z]+=(k.tgt[j+z]-k.cur[j+z])*a;k.bones[i].rotation.set(k.cur[j],k.cur[j+1],k.cur[j+2])}if(k.cape){k.cL+=(k.P.cape-k.cL)*a;k.cS+=(k.P.spread-k.cS)*a;k.cR+=(k.P.rip-k.cR)*a;cp+=dt;if(cp>=1/30||dt===0){cp=0;updateCape(k.cape,t,k.cL,k.cS,k.cR)}}}}}
+return function(gl){const group=new T.Group(),k=buildSkinned(gl,group),pivot=new T.Group();pivot.add(group);let ph=0,t=0,cp=0;return {root:pivot,pose(dt,s){t+=dt;ph+=dt*6.283*Math.min(2.5,.55+.18*s.speed);const c=k.ctx;c.st=s.grapple?'zip':'chase';c.sp=s.speed;c.ph=ph;c.air=s.air;c.atkT=s.attack||0;c.atkN=s.combo??1;c.throwQ=s.throwQ??-1;c.zipT=s.zipT||0;c.glide=s.glide!==false;c.land=s.land||0;c.t=t;poseFor(c,k.tgt,k.P);const a=1-Math.exp(-20*dt);group.rotation.x+=(k.P.lean-group.rotation.x)*a;group.rotation.z+=(k.P.bank-group.rotation.z)*a;group.position.y=k.P.py+(1-Math.cos(group.rotation.x))*.95;group.position.z=-Math.sin(group.rotation.x)*.95+k.P.pz;for(let i=0;i<NB;i++){const j=i*3;for(let z=0;z<3;z++)k.cur[j+z]+=(k.tgt[j+z]-k.cur[j+z])*a;k.bones[i].rotation.set(k.cur[j],k.cur[j+1],k.cur[j+2])}if(k.cape){k.cL+=(k.P.cape-k.cL)*a;k.cS+=(k.P.spread-k.cS)*a;k.cR+=(k.P.rip-k.cR)*a;cp+=dt;if(cp>=1/30||dt===0){cp=0;updateCape(k.cape,t,k.cL,k.cS,k.cR)}}}}}
 })();
 return {has,unlocked,unlock,create:(gl,id)=>id==='flash'?mkFlash(gl):mkBat(gl)};
 })();

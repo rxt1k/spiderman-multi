@@ -52,15 +52,23 @@
     ell(0,-.69,.045,.065,.048,.115,0x37363a,low?8:14);
     if(!low)ell(0,-.705,.044,.068,.014,.12,0x828282,10);
   },low);
-  const v={torso,head,arm,leg};cache.set(key,v);return v;
+  const upperArm=make(({loft})=>{loft([[0,.057,.059],[-.065,.070,.064],[-.17,.061,.057],[-.255,.052,.051]],C)},low);
+  const foreArm=make(({loft,ell})=>{loft([[.015,.053,.051],[-.06,.049,.046],[-.15,.039,.038],[-.22,.027,.03]],short?S:C);ell(0,-.245,.008,.035,.057,.028,S,low?6:10)},low);
+  const thigh=make(({loft})=>{loft([[0,.105,.093],[-.10,.096,.09],[-.24,.079,.072],[-.34,.067,.06]],P)},low);
+  const shin=make(({loft,ell})=>{loft([[.014,.067,.064],[-.11,.063,.060],[-.24,.047,.051],[-.34,.045,.049]],P);ell(0,-.35,.046,.067,.048,.116,0x33363c,low?6:12);if(!low)ell(0,-.365,.046,.065,.015,.116,0x626a72,10)},low);
+  const v={torso,head,arm,leg,upperArm,foreArm,thigh,shin};cache.set(key,v);return v;
  }
  // Render crowd with per-variant instancing. The old scene nodes are retained as
  // animation/collision pivots, not as individual render meshes.
+ function joints(q){q.elbows=q.arms.map(a=>{const e=new T.Group();e.position.y=-.25;a.add(e);return e});q.knees=q.legs.map(a=>{const e=new T.Group();e.position.y=-.34;a.add(e);return e})}
+ window.poseCivilian=function(q,dt,walking=true){if(!q.elbows||!q.knees||!q.g.visible)return;const k=1-Math.exp(-15*Math.min(dt,.1)),dead=q.st==='dead'||q.st==='down',web=q.st==='web'||q.st==='held';for(let i=0;i<2;i++){const a=q.arms[i],l=q.legs[i],e=q.elbows[i],b=q.knees[i];const amp=Math.abs(l.rotation.x),bend=dead?.42:web?.65:walking?Math.max(.05,-l.rotation.x)*1.12+amp*.12:.10,elbow=dead?-.52:web?-.85:Math.abs(a.rotation.x)>.85?-.88:walking?-.26-.65*Math.max(0,-a.rotation.x):-.16;b.rotation.x+=(bend-b.rotation.x)*k;e.rotation.x+=(elbow-e.rotation.x)*k;a.rotation.z+=(((i?.075:-.075)+(walking?Math.sin(q.ph||0)*.028:0))-a.rotation.z)*k}
+ if(q.torsoNode){const sway=walking?Math.sin(q.ph||0)*.037:Math.sin(performance.now()/500)*.008;q.torsoNode.rotation.z+=(sway-q.torsoNode.rotation.z)*k;q.torsoNode.rotation.y+=((walking?Math.sin(q.ph||0)*.065:0)-q.torsoNode.rotation.y)*k}}
  window.makeDetailedPerson=function(opts={}){const i=opts.uniform?12:Math.floor(Math.random()*12),v=variant(i,false),g=new T.Group();g.rotation.order='YXZ';
  const mesh=(geo,x,y,z,parent)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);parent.add(o);return o};
  const pivot=(x,y,geo)=>{const p=new T.Group();p.position.set(x,y,0);g.add(p);mesh(geo,0,0,0,p);return p};
- mesh(v.torso,0,0,0,g);const head=mesh(v.head,0,1.56,0,g),arms=[pivot(-.254,1.28,v.arm),pivot(.254,1.28,v.arm)],legs=[pivot(-.108,.76,v.leg),pivot(.108,.76,v.leg)];
- g.scale.set(1,opts.h||1,1);return {g,head,arms,legs,ph:Math.random()*6}
+ mesh(v.torso,0,0,0,g);const head=mesh(v.head,0,1.56,0,g),arms=[pivot(-.254,1.28,v.upperArm),pivot(.254,1.28,v.upperArm)],legs=[pivot(-.108,.76,v.thigh),pivot(.108,.76,v.thigh)];
+ const q={g,head,arms,legs,ph:Math.random()*6};joints(q);for(const e of q.elbows)mesh(v.foreArm,0,0,0,e);for(const e of q.knees)mesh(v.shin,0,0,0,e);
+ g.scale.set(1,opts.h||1,1);return q
  };
  window.upgradeCrowd=function(scene,peds,stallPeople,STL){
    const list=[],groups=new Map(),mat4=new T.Matrix4();
@@ -70,17 +78,17 @@
     g.add(head);q.head=head;q.phone=q.bag=q.coffee=null;
     q.arms.forEach((a,k)=>{a.clear();a.position.set(k?.254:-.254,1.28,0)});
     q.legs.forEach((a,k)=>{a.clear();a.position.set(k?.108:-.108,.76,0)});
-    const style=i%12;g.scale.set(0.89+(style%4)*.066,.94+(style%5)*.028,0.92+(style%3)*.055);list.push({q,i:style,nodes:[[g,'torso'],[head,'head'],...q.arms.map(a=>[a,'arm']),...q.legs.map(a=>[a,'leg'])]});
+    joints(q);const torsoNode=new T.Group();g.add(torsoNode);q.torsoNode=torsoNode;const style=i%12;g.scale.set(0.89+(style%4)*.066,.94+(style%5)*.028,0.92+(style%3)*.055);list.push({q,i:style,nodes:[[torsoNode,'torso'],[head,'head'],...q.arms.map(a=>[a,'arm']),...q.legs.map(a=>[a,'leg'])],nearNodes:[[torsoNode,'torso'],[head,'head'],...q.arms.map(a=>[a,'upperArm']),...q.legs.map(a=>[a,'thigh']),...q.elbows.map(a=>[a,'foreArm']),...q.knees.map(a=>[a,'shin'])]});
    };
    peds.forEach(add);(STL||[]).forEach((s,i)=>{(s.cust||[]).forEach((q,j)=>add(q,i+j))});
-   for(let i=0;i<12;i++)for(const low of [false,true])for(const part of ['torso','head','arm','leg']){
+   for(let i=0;i<12;i++)for(const low of [false,true])for(const part of (low?['torso','head','arm','leg']:['torso','head','upperArm','foreArm','thigh','shin'])){
      const m=new T.InstancedMesh(variant(i,low)[part],mat,Math.max(2,list.length*2));m.count=0;m.frustumCulled=false;
      m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);groups.set(i+':'+low+':'+part,m);
    }
    return (x,z,playerY)=>{for(const m of groups.values())m.count=0;
     for(const c of list){if(!c.q.g.visible)continue;const d=(c.q.g.position.x-x)**2+(c.q.g.position.z-z)**2;if(d>115*115||Math.abs(playerY-c.q.g.position.y)>120)continue;
-     c.q.g.updateMatrixWorld(true);const low=d>25*25;
-     for(const [node,part] of c.nodes){const m=groups.get(c.i+':'+low+':'+part);m.setMatrixAt(m.count++,node.matrixWorld)}
+     const low=d>24*24;window.poseCivilian(c.q,1/60,c.q.st==='walk'||c.q.st==='leave'||c.q.st==='act');c.q.g.updateMatrixWorld(true);
+     for(const [node,part] of (low?c.nodes:c.nearNodes)){const m=groups.get(c.i+':'+low+':'+part);m.setMatrixAt(m.count++,node.matrixWorld)}
     }
     for(const m of groups.values()){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=true}
    };

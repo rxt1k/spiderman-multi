@@ -36,7 +36,7 @@
  addEventListener('keydown',e=>{if(e.code==='F1'||(e.code==='Tab'&&mode==='play'&&!e.target.closest?.('input,textarea,select'))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)openHelp()}},true);
  addEventListener('keydown',e=>{if(e.code==='Backquote'&&mode==='play'&&!isMob()&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();if(document.pointerLockElement){window.freeCursor=true;document.exitPointerLock()}else{window.freeCursor=false;try{R.domElement.requestPointerLock()?.catch?.(()=>{})}catch(e){}}}},true);
  const hp=()=>{helpBtn.style.display=mode==='play'?'block':'none'};setInterval(hp,250);hp();
- const footer=document.createElement('div');footer.className='menuFooter';footer.textContent='FREE ROAM  /  V7';el('ov').querySelector('.entry').append(footer);
+ const footer=document.createElement('div');footer.className='menuFooter';footer.textContent='FREE ROAM  /  V8';el('ov').querySelector('.entry').append(footer);
  document.body.classList.toggle('photo-mode',!!prefs.photo);show('');paint();
 
 })();
