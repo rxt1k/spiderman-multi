@@ -23,11 +23,14 @@
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();return g;
  }
  const skin=[0xc58c69,0x9a6548,0xe0b495,0x704a35,0xb67c52,0xe7bda2],shirts=[0x435e77,0xb25542,0x6b7e54,0xe4d4b9,0x334653,0x6c4d6a],pants=[0x253344,0x494c49,0x30343c,0x514436,0x2f3947,0x45464d],hair=[0x241c1a,0x403029,0x171819,0x30221c,0x29231f,0x4e352c];
- function variant(i,low){const key=i+':'+low;if(cache.has(key))return cache.get(key);const S=skin[i],C=shirts[i],P=pants[i],H=hair[i],short=i%3===0;
+ function variant(i,low){const key=i+':'+low;if(cache.has(key))return cache.get(key);const j=i%6,uniform=i>=12,S=skin[j],C=uniform?0x203751:i<6?shirts[j]:[0xa98c60,0x3a7774,0x895b40,0x555c73,0x9a7a88,0x846e3c][j],P=uniform?0x182a3d:pants[j],H=hair[j],short=!uniform&&i%3===0;
   const torso=make(({loft,ell,strip})=>{
     loft([[.72,.145,.10],[.78,.205,.135],[.91,.205,.135],[1.08,.205,.135],[1.22,.235,.14],[1.31,.245,.12],[1.36,.18,.10],[1.40,.072,.06]],C);
     loft([[1.35,.068,.063],[1.47,.067,.065]],S);
     strip(0,.80,.132,.33,.026,.012,P);strip(0,.80,.144,.06,.033,.02,0x88817b);
+    if(i===7||i===9){loft([[.72,.185,.15],[.87,.22,.15],[1.08,.21,.15],[1.24,.24,.15],[1.35,.18,.12]],C);strip(0,1.07,.159,.015,.49,.015,0xaaa9a8)}
+    if(i===6||i===10){ell(0,1.08,-.16,.18,.25,.075,0x3b4145,low?6:12);for(const k of [-1,1])strip(k*.13,1.17,.145,.035,.28,.025,0x42494d)}
+    if(uniform){strip(0,1.07,.15,.015,.43,.025,0x0f1924);strip(-.125,1.22,.151,.075,.058,.018,0xc9b06c);strip(.12,1.18,.151,.09,.055,.018,0x172739);strip(0,.79,.16,.4,.065,.027,0x14191f);for(const k of [-1,1])strip(k*.20,.80,.12,.08,.13,.11,0x18202a)}
     if(!low){strip(0,1.08,.139,.012,.42,.01,i%2?0x28313a:0xd2c5b1);strip(-.11,1.13,.145,.09,.085,.011,C);ell(0,1.32,.118,.078,.035,.019,S,10)}
   },low);
   const head=make(({loft,ell,strip})=>{
@@ -37,7 +40,7 @@
     if(!low){ell(s*.046,.009,.104,.025,.011,.010,0xe4ded3,10);ell(s*.046,.009,.113,.009,.009,.004,0x49322a,8);ell(s*.046,.026,.105,.031,.006,.006,H,8)}}
    if(!low){ell(0,-.02,.117,.018,.034,.025,S,10);ell(0,-.077,.095,.036,.007,.009,0x925a4d,9)}
    loft([[.045,.113,.095,-.01],[.09,.116,.101,-.009],[.132,.091,.083,-.014],[.153,.044,.041,-.015],[.157,.005,.006,-.015]],H);
-   if(i===3||i===5)ell(0,.005,-.074,.103,.131,.057,H,low?8:14);
+   if(i===3||i===5||i===8||i===10)ell(0,.005,-.074,.103,.131,.057,H,low?8:14);if(i===8||i===10)ell(0,-.12,-.085,.108,.16,.06,H,low?8:12);if(i===6||i===11){loft([[.087,.116,.106],[.145,.097,.095],[.17,.032,.032]],0x303e48);strip(0,.09,.133,.21,.025,.11,0x303e48)}
   },low);
   const arm=make(({loft,ell})=>{
     loft([[0,.058,.06],[-.06,.069,.064],[-.16,.061,.057],[-.25,.052,.052]],C);
@@ -53,6 +56,12 @@
  }
  // Render crowd with per-variant instancing. The old scene nodes are retained as
  // animation/collision pivots, not as individual render meshes.
+ window.makeDetailedPerson=function(opts={}){const i=opts.uniform?12:Math.floor(Math.random()*12),v=variant(i,false),g=new T.Group();g.rotation.order='YXZ';
+ const mesh=(geo,x,y,z,parent)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);parent.add(o);return o};
+ const pivot=(x,y,geo)=>{const p=new T.Group();p.position.set(x,y,0);g.add(p);mesh(geo,0,0,0,p);return p};
+ mesh(v.torso,0,0,0,g);const head=mesh(v.head,0,1.56,0,g),arms=[pivot(-.254,1.28,v.arm),pivot(.254,1.28,v.arm)],legs=[pivot(-.108,.76,v.leg),pivot(.108,.76,v.leg)];
+ g.scale.set(1,opts.h||1,1);return {g,head,arms,legs,ph:Math.random()*6}
+ };
  window.upgradeCrowd=function(scene,peds,stallPeople,STL){
    const list=[],groups=new Map(),mat4=new T.Matrix4();
    const add=(q,i)=>{if(!q||!q.g||!q.arms||!q.legs||q.arms.length!==2||q.legs.length!==2||q.legs.some(x=>!x.isGroup)||q.arms.some(x=>!x.isGroup))return;
@@ -61,16 +70,16 @@
     g.add(head);q.head=head;q.phone=q.bag=q.coffee=null;
     q.arms.forEach((a,k)=>{a.clear();a.position.set(k?.254:-.254,1.28,0)});
     q.legs.forEach((a,k)=>{a.clear();a.position.set(k?.108:-.108,.76,0)});
-    list.push({q,i:i%6,nodes:[[g,'torso'],[head,'head'],...q.arms.map(a=>[a,'arm']),...q.legs.map(a=>[a,'leg'])]});
+    const style=i%12;g.scale.set(0.89+(style%4)*.066,.94+(style%5)*.028,0.92+(style%3)*.055);list.push({q,i:style,nodes:[[g,'torso'],[head,'head'],...q.arms.map(a=>[a,'arm']),...q.legs.map(a=>[a,'leg'])]});
    };
    peds.forEach(add);(STL||[]).forEach((s,i)=>{(s.cust||[]).forEach((q,j)=>add(q,i+j))});
-   for(let i=0;i<6;i++)for(const low of [false,true])for(const part of ['torso','head','arm','leg']){
+   for(let i=0;i<12;i++)for(const low of [false,true])for(const part of ['torso','head','arm','leg']){
      const m=new T.InstancedMesh(variant(i,low)[part],mat,Math.max(2,list.length*2));m.count=0;m.frustumCulled=false;
      m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);groups.set(i+':'+low+':'+part,m);
    }
    return (x,z,playerY)=>{for(const m of groups.values())m.count=0;
     for(const c of list){if(!c.q.g.visible)continue;const d=(c.q.g.position.x-x)**2+(c.q.g.position.z-z)**2;if(d>115*115||Math.abs(playerY-c.q.g.position.y)>120)continue;
-     c.q.g.updateMatrixWorld(true);const low=d>27*27;
+     c.q.g.updateMatrixWorld(true);const low=d>25*25;
      for(const [node,part] of c.nodes){const m=groups.get(c.i+':'+low+':'+part);m.setMatrixAt(m.count++,node.matrixWorld)}
     }
     for(const m of groups.values()){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=true}

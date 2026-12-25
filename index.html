@@ -89,6 +89,7 @@ body.n #credit{font-size:8px;bottom:calc(var(--sb) + 4px);left:12px;right:12px;m
 #cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{height:clamp(130px,18vh,190px)}.card b{font-size:14px}.card:nth-child(5){--r:1.2deg}
 body.n #cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.n .card{height:clamp(85px,13vh,140px)}
 @media(max-height:520px){.card,body.n .card{height:82px}#cgrid{gap:6px}#chars .hd{margin:0 0 8px}}
+#secretForm{display:flex;gap:6px;margin:8px 0;max-width:100%;font:700 13px var(--ui)}#secretForm input{min-width:0;flex:1;background:#101522;color:white;border:2px solid #b7c1d6;padding:10px;font:inherit;user-select:text}#secretForm button{background:#ffd23f;color:#111;font:inherit;border:2px solid #111;padding:8px;cursor:pointer}#secretStatus{color:#ffd23f;font:700 11px var(--ui);min-height:13px;margin:4px 0}#chars{max-height:88vh;overflow:auto;scrollbar-width:thin;padding:12px 10px}body.n #chars{max-height:51vh}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="vig"></div><div id="flash"></div><div id="fade"></div>
@@ -103,7 +104,7 @@ body.n #cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.n .card
 </section>
 <section class="panel" id="chars">
  <div class="hd">CHOOSE YOUR HERO</div>
- <div id="cgrid"></div>
+ <div id="cgrid"></div><form id="secretForm"><input id="secretCode" placeholder="Enter access code" aria-label="Character access code" maxlength="24" autocomplete="off"><button type="submit">UNLOCK</button></form><div id="secretStatus" role="status"></div>
  <button class="cb yel" id="bBack"><span class="in"><b>&#8249; BACK</b></span></button>
 </section>
 <div id="plate"><span id="ptag">&mdash;</span><div id="pnm">&nbsp;</div><div id="psb"></div></div>
@@ -164,6 +165,7 @@ window.__svStrip=strip;
 
 </script>
 <script src="js/venom-kit.js"></script>
+<script src="js/secret-rig.js"></script>
 <script>
 (function(){
 'use strict';
@@ -262,6 +264,8 @@ function stepFx(dt){if(fxT<0)return;fxT+=dt;const k=fxT/.9;if(k>=1){fxT=-1;ring.
  for(let i=0;i<SPL;i++){splV[i*3+1]-=9.8*dt;let y=splP[i*3+1]+splV[i*3+1]*dt;if(y<.06){y=.06;splV[i*3]*=.2;splV[i*3+2]*=.2;splV[i*3+1]=0}splP[i*3]+=splV[i*3]*dt;splP[i*3+1]=y;splP[i*3+2]+=splV[i*3+2]*dt}
  splash.geometry.attributes.position.needsUpdate=true}
 /* ---------------- heroes ---------------- */
+const secrets={flash:{id:'flash',name:'THE FLASH',sub:'BARRY ALLEN',tag:'SPEED FORCE',ac:'#ffbf30'},batman:{id:'batman',name:'BATMAN',sub:'BRUCE WAYNE',tag:'THE DARK KNIGHT',ac:'#889cb8'}};
+for(const id of SecretRig.unlocked())if(secrets[id])CH.push(secrets[id]);
 const M=CH.map(c=>({c,g:null,mix:null,A:{},ready:false,loading:false,failed:false,st:'hidden',tt:0,y:0,H:0,dd:1,vy:0,sq:0,cb:null,yaw:0}));
 let sel=0;
 try{const s=new URLSearchParams(location.search).get('c')||localStorage.getItem('spiderChar'),k=CH.findIndex(c=>c.id===s);if(k>=0)sel=k}catch(e){}
@@ -269,6 +273,7 @@ const waiters=[];
 function loadModel(i,done){const m=M[i];if(m.ready){done&&done();return}if(done)waiters.push([i,done]);if(m.loading)return;m.loading=true;
  const fin=()=>{m.loading=false;for(let k=waiters.length-1;k>=0;k--)if(waiters[k][0]===i){const f=waiters[k][1];waiters.splice(k,1);try{f()}catch(e){console.error(e)}}};
  try{new T.GLTFLoader().load('models/'+m.c.id+'.glb',gl=>{
+  if(SecretRig.has(m.c.id)){try{const k=SecretRig.create(gl,m.c.id),g=new T.Group();g.add(k.root);g.visible=false;HG.add(g);m.g=g;m.mix={update(dt){k.pose(dt,{speed:0,air:false})}};m.mix.update(.03);m.ready=true;fin();return}catch(e){console.error('Secret preview',e);m.failed=true;fin();return}}
   if(m.c.id==='venom'){try{const v=new VenomKit(gl,{height:1.88,preview:true,castShadow:false});const g=new T.Group();g.add(v.root);g.visible=false;HG.add(g);m.g=g;m.venom=v;m.mix={update(dt){v.poseOnly(dt,{air:m.st==='drop'||m.st==='exit'})}};m.mix.update(.03);m.ready=true;fin();return}catch(e){console.error('Venom preview',e);m.failed=true;fin();return}}
   const root=gl.scene;root.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const mt=o.material;if(mt&&mt.map){mt.map.encoding=T.LinearEncoding;mt.map.anisotropy=4;mt.map.needsUpdate=true}}});
   const g=new T.Group();g.add(root);g.visible=false;HG.add(g);m.g=g;m.mix=new T.AnimationMixer(root);
@@ -320,12 +325,13 @@ $('bChar').onclick=()=>{audioInit();B.classList.add('picker');preloadCards()};$(
 function go(){audioInit();const id=M[sel].c.id;try{localStorage.setItem('spiderChar',id)}catch(e){}
  $('wipe').classList.add('go');setTimeout(()=>{let rm='';try{rm=new URLSearchParams(location.search).get('room')||''}catch(e){}location.href='game.html?c='+id+(rm?'&room='+encodeURIComponent(rm):'')},90)}
 $('bPlay').onclick=go;
-addEventListener('keydown',e=>{if(e.repeat&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const k=e.key;audioInit();
+addEventListener('keydown',e=>{if(e.target.closest?.('input,form'))return;if(e.repeat&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const k=e.key;audioInit();
  if(mode==='intro'){if(k==='Escape'||k===' '||k==='Enter')skipIntro();return}
  if(mode!=='menu')return;
  if(k==='ArrowLeft'||k==='a'||k==='A')choose(sel-1);else if(k==='ArrowRight'||k==='d'||k==='D')choose(sel+1);
  else if(k==='Enter'||k===' '){if(B.classList.contains('picker'))B.classList.remove('picker');else go()}
  else if(k==='Escape')B.classList.remove('picker');else if(k==='c'||k==='C'){B.classList.toggle('picker');if(B.classList.contains('picker'))preloadCards()}});
+$('secretForm').onsubmit=e=>{e.preventDefault();const id=SecretRig.unlock($('secretCode').value);if(!id){$('secretStatus').textContent='INVALID CODE';return}const u=new URL(location.href);u.searchParams.set('c',id);u.searchParams.set('unlocked','1');location.replace(u.href)};
 $('skip').onclick=()=>{audioInit();skipIntro()};
 function idle(f){if('requestIdleCallback'in window)requestIdleCallback(f,{timeout:1800});else setTimeout(f,150)}
 let yawU=0,yawUT=0,lastDrag=-9,dr=null,clk=0;const cv=$('gl');
@@ -411,7 +417,7 @@ function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now
  if(barPx>0){R.setScissorTest(true);R.setScissor(0,barPx,W,fh);R.setViewport(0,barPx,W,fh)}else{R.setScissorTest(false);R.setViewport(0,0,W,H)}
  R.render(S,cam)}
 /* ---------------- boot ---------------- */
-setActive();mode='menu';B.classList.remove('intro');B.classList.add('menu');
+setActive();mode='menu';if(new URLSearchParams(location.search).has('unlocked')){$('secretStatus').textContent='CHARACTER UNLOCKED';try{const u=new URL(location.href);u.searchParams.delete('unlocked');history.replaceState(null,'',u)}catch(e){}}B.classList.remove('intro');B.classList.add('menu');
 $('ldr')?.remove();fadeEl.style.transition='none';fadeEl.style.opacity=0;bcur=0;barPx=0;nextFlash=8+Math.random()*6;
 let preloadStarted=false;
 function preloadCards(){if(preloadStarted)return;preloadStarted=true;const order=M.map((_,i)=>i).filter(i=>i!==sel);(function nx(n){if(n>=order.length)return;idle(()=>loadModel(order[n],()=>{idle(()=>{if(M[order[n]].ready)snap(order[n]);nx(n+1)})}))})(0)}

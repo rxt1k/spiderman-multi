@@ -1,35 +1,39 @@
-SPIDER FINAL V6 — OPEN WORLD
+SPIDER FINAL V7 — OPEN WORLD
 ==========================
 
 INSTALL
-Extract the ZIP. Open the spiderfinalv6 directory in VS Code and use Live
+Extract the ZIP. Open the spiderfinalv7 directory in VS Code and use Live
 Server, or run: python -m http.server 8000
 Open http://localhost:8000/index.html. You can deploy all files to Netlify.
 Do not use file://; the model loader requires HTTP. The locally bundled
 Three.js libraries work without a CDN. Multiplayer requires internet access
 and the original Supabase project. Use the same version with friends.
 
-WHAT'S NEW IN V6
-- Restored the original illustrated 3D character-selection and Play menu.
-  No opening drop/cinematic, black bars or mandatory wait. Character previews
-  load on demand. The name/room setup remains a separate screen.
-- Retained the V4 swing solver without reducing launch, speed or swing energy.
-  Restored the original jump clip for ascent and ordinary airtime, then blended
-  into the classic V4 dive pose for fast descent; individual suit variations,
-  smoother transitions, and matching remote dive poses.
-- Fixed the missing impact-effect update in the gameplay loop. Web hits, punches,
-  slams, and Venom attacks now use pooled blood droplets and ground stains with
-  cumulative damage / downed NPCs. Blood effects remain optional in settings.
-- TAB or F1 opens help while the cursor is locked. Escape pauses; the backquote
-  (~) key releases the mouse, and clicking the canvas locks it again.
-- Expanded 24x24 to 28x28 city blocks (36% more nominal area than V5). Added a
-  Sky Gardens terrace, Rooftop Arena, and Horizon Plaza. Explore via map
-  landmarks, starting locations, or Pause > Districts. No missions added.
-- Retains mobile controls, static city batching, graphics settings, nearby
-  detail tiles and instanced NPC rendering. Optimized roof-decoration lookups.
-- Multiplayer rooms use the V6 channel; deploy this version for all players.
-  Existing NPC shared-ID event approach remains; police and stall NPCs are
-  partly client-local. Live room/device behavior is not verified.
+WHAT'S NEW IN V7
+- Hidden playable heroes: open Character, type flash or batman in the
+  access-code field, then Unlock. Also available under Pause > Change
+  Character. Unlocked suits persist locally. Both use supplied static models
+  with procedural skeletal animation. Other players receive their model ID
+  and power visuals through the V7 multiplayer channel.
+- Flash: Shift sprint, E phase (mobile Phase button), Q slow time, F dash,
+  R vortex, G slam, C chain lightning, V storm, Z overcharge, T flight,
+  B blink, X Tesla dome, H or click punch, J grab/throw, U throw lightning,
+  Y freeze time and N leap. Charge regenerates. Slow/freezing is strongest
+  in solo play; network movement stays live, and cars/police are client-local.
+- Batman: E grapple, Q glide, F batarang, C or click melee, V ground strike,
+  B smoke, U detective vision, N leap. The Batman weather NPC is disabled
+  when playing as Batman. Both characters have mobile ability menus.
+- Twelve civilian looks with clothing/accessories, human silhouettes and LOD,
+  matching detailed uniformed police. New compact upper-center health and charge HUD.
+- New transit station, market and civic district, map markers and fast travel.
+- Stylized procedural layered sky, sunset palettes, wet roads, snow-covered
+  nearby roofs, animated rain/splash particles and existing eight weather modes.
+- Existing Spider/Venom swing solver retained; no missions added.
+- Models: Flash supplied by user; source demo credits "flash riggeado" by
+  jondaewoong (CC BY 4.0). Its procedural rig is adapted from the supplied
+  Flash HTML. Batman uses existing game GLB and its existing rig.
+- All participants should deploy V7. Browser/mobile and live multiplayer
+  behavior are not verified. Not a bug-free guarantee.
 
 PREVIOUS FEATURE SET
 - Five selectable playable heroes, including the supplied Venom GLB.
@@ -99,7 +103,7 @@ https://sketchfab.com/3d-models/venom-textured-rigged-75864609e3c84ba093ada632eb
 https://creativecommons.org/licenses/by/4.0/
 The supplied model file is unchanged, with rig and effects adapted in code.
 
-V6 is delivered without gameplay playtesting, as requested. No guarantee of bug-free operation.
+V7 is delivered without gameplay playtesting, as requested. No guarantee of bug-free operation.
 
 Original supplied model credits:
 Models via Sketchfab: “Low poly spiderman” by Captain Capsule (CC-BY 4.0) · “Spiderindia” by FaLiCreative (CC-BY 4.0) · “Miles Morales (Across The Spiderverse)” by Tigerar1 · “Spider- Gwen” by Bully Magraptor (CC-BY 4.0). Optimized & re-rigged for this game.
