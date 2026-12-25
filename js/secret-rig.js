@@ -81,11 +81,30 @@ function procedural(meshes,MG,HERO_H){const tv=new T.Vector3();
  MG.add(bones[0]);MG.updateMatrixWorld(true);
  const sk=new T.Skeleton(bones);sms.forEach(sm=>sm.bind(sk));
  const st={sp:0,air:0};let lt=null;
- MG.anim=(rn,spf,air,ph,tm)=>{const dt=lt==null?0:Math.min(.1,Math.max(0,tm-lt));lt=tm;rigPose(bones,st,rn,spf,air,ph,tm,dt);
-  for(const i of[5,7]){const a=bones[i].aa;if(a)bones[i].quaternion.setFromAxisAngle(tv.set(a[0],a[1],a[2]),a[3])}};
+ MG.anim=(rn,spf,air,ph,tm,extra)=>{const dt=lt==null?0:Math.min(.1,Math.max(0,tm-lt));lt=tm;rigPose(bones,st,rn,spf,air,ph,tm,dt);
+  for(const i of[5,7]){const a=bones[i].aa;if(a)bones[i].quaternion.setFromAxisAngle(tv.set(a[0],a[1],a[2]),a[3])}
+  const s=extra||{}, q=s.actionQ??-1, env=q>=0?Math.sin(Math.PI*Math.max(0,Math.min(1,q)))**.72:0;
+  const rot=(i,x,y,z,w)=>{const b=bones[i];b.rotation.x+=(x-b.rotation.x)*w;b.rotation.y+=(y-b.rotation.y)*w;b.rotation.z+=(z-b.rotation.z)*w};
+  const pose=(w,rows)=>{for(const a of rows)rot(...a,w)};
+  if(s.fly)pose(.88,[[1,.27,0,0],[2,.24,0,0],[3,-.32,0,0],[4,-2.65,0,-.12],[5,-.15,0,0],[6,-2.5,0,.12],[7,-.15,0,0],[8,.08,0,0],[9,.17,0,0],[11,.08,0,0],[12,.17,0,0]]);
+  else if(s.slam)pose(.95,[[1,.85,0,0],[2,.45,0,0],[4,-2.5,0,-.65],[6,-2.5,0,.65],[8,-.65,0,0],[9,1.2,0,0],[11,-.65,0,0],[12,1.2,0,0]]);
+  else if(s.air&&!s.wall)pose(.65,s.vy>1?[[4,-1.7,0,-.4],[6,-.4,0,.55],[8,-1,0,0],[9,1.3,0,0],[11,.4,0,0],[12,.5,0,0]]:[[4,-.65,0,-1.1],[6,-.65,0,1.1],[8,-.4,0,0],[9,.8,0,0],[11,.35,0,0],[12,.6,0,0]]);
+  if(s.land>0)pose(s.land,[[1,.42,0,0],[2,.25,0,0],[4,-.65,0,-.55],[6,-.65,0,.55],[8,-.7,0,0],[9,1.25,0,0],[11,-.7,0,0],[12,1.25,0,0]]);
+  if(s.phase)pose(.5,[[4,-.4,0,-.15],[6,-.4,0,.15],[1,.3,0,0],[2,.23,0,0]]);
+  if(s.carrying)pose(.9,[[4,-1.2,.25,-.3],[5,-.8,0,0],[6,-.8,-.15,.45],[7,-.65,0,0]]);
+  if(env>0){const k=s.action;
+   if(k==='H')pose(env,[[2,.15,-.62,0],[4,-1.8,0,-.55],[5,-.18,0,0],[6,-.35,0,.65],[7,-1.5,0,0]]);
+   else if(k==='U'||k==='C')pose(env,[[1,.12,0,0],[2,.03,-.40,0],[4,-1.6,0,-.4],[5,-.12,0,0],[6,-.4,0,.65],[7,-1.2,0,0]]);
+   else if(k==='V'||k==='X'||k==='Z')pose(env,[[1,-.16,0,0],[2,-.1,0,0],[3,-.18,0,0],[4,-1.6,0,-1.15],[5,-.28,0,0],[6,-1.6,0,1.15],[7,-.28,0,0],[8,-.28,0,0],[9,.5,0,0],[11,-.28,0,0],[12,.5,0,0]]);
+   else if(k==='F'||k==='B')pose(env,[[1,.7,0,0],[2,.45,0,0],[4,.6,0,-.55],[6,.6,0,.55],[8,-.8,0,0],[9,.8,0,0],[11,.45,0,0],[12,.25,0,0]]);
+   else if(k==='R')pose(env,[[1,.20,0,0],[2,.12,.65,0],[4,-.65,0,-1.2],[6,-.65,0,1.2]]);
+   else if(k==='G'||k==='N')pose(env,[[1,.42,0,0],[4,-2.15,0,-.5],[6,-2.15,0,.5],[8,-1,0,0],[9,1.3,0,0],[11,-.65,0,0],[12,1.1,0,0]]);
+   else if(k==='Q'||k==='Y')pose(env,[[2,.04,0,0],[3,-.12,0,0],[4,-1.2,0,-.9],[6,-1.2,0,.9],[5,-.5,0,0],[7,-.5,0,0]]);
+   else if(k==='J')pose(env,[[2,.16,-.3,0],[4,-1.5,0,-.5],[5,-.65,0,0],[6,-1.35,0,.5],[7,-.65,0,0]])
+  }};
  MG.anim(0,0,0,0,0);return MG}
 
-return function(gl){const group=new T.Group(),meshes=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});procedural(meshes,group,1.95);let time=0,phase=0;return {root:group,pose(dt,s){time+=dt;phase+=dt*Math.min(19,Math.max(4,s.speed*.5))*Math.min(1,s.speed/3);group.anim(Math.min(1,s.speed/9),s.speed>20,s.air&&!s.wall,phase,time);group.rotation.x+=( (s.wall?-1.12:s.air&&s.speed>20?.22:0)-group.rotation.x)*Math.min(1,dt*12)}}}
+return function(gl){const group=new T.Group(),meshes=[];gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});procedural(meshes,group,1.95);let time=0,phase=0;return {root:group,pose(dt,s){time+=dt;phase+=dt*Math.min(19,Math.max(4,s.speed*.5))*Math.min(1,s.speed/3);group.anim(Math.min(1,s.speed/9),s.speed>20,s.air&&!s.wall,phase,time,s);group.rotation.x+=((s.wall?-1.03:s.fly?.62:s.dashing?.38:s.slam?.28:s.air&&s.speed>20?.14:0)-group.rotation.x)*Math.min(1,dt*12);group.position.y+=((s.land>0?-.15*s.land:0)-group.position.y)*Math.min(1,dt*15)}}}
 })();
 const mkBat=(()=>{const BN=['root','spine','chest','head','thighL','shinL','footL','thighR','shinR','footR','armL','foreL','armR','foreR'];
 const BP=[-1,0,1,2,0,4,5,0,7,8,2,10,2,12];

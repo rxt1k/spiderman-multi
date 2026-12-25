@@ -1,0 +1,42 @@
+/* V9 title screen: live-world background, compact bottom game navigation. */
+#ov{--menu-accent:#e7354d;background:linear-gradient(0deg,#070b12fa 0%,#0a111be8 24%,#0a111b22 60%,#070b12a1 100%)!important;align-items:stretch!important;overflow:auto!important;text-align:left!important}
+#ov .entry{width:100%!important;min-height:100dvh!important;padding:clamp(16px,3vw,46px)!important;display:grid!important;grid-template-columns:minmax(245px,1.2fr) minmax(230px,1fr) minmax(235px,.9fr)!important;grid-template-rows:36px minmax(100px,1fr) auto auto!important;gap:14px 28px!important;background:none!important;border:0!important;align-content:stretch!important;position:relative}
+#v9MenuLine{grid-column:1/-1;grid-row:1;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dce8ef55;color:#dae8ee;font:700 11px Arial,sans-serif;letter-spacing:.2em}
+#ov .entryhead{grid-column:1/3!important;grid-row:2!important;align-self:end!important;margin:0!important}
+#ov .entryhead h1{font:900 clamp(64px,11vw,154px)/.78 Impact,'Arial Black',sans-serif!important;letter-spacing:-.055em!important;font-style:italic!important;text-shadow:0 8px 30px #03050cdd!important;white-space:nowrap}
+#ov .entryhead h1 span{display:inline!important;font-size:inherit!important;letter-spacing:-.055em!important;margin:0 0 0 .12em!important;color:var(--menu-accent)!important}
+#ov .entryhead .eyebrow{font-size:10px!important;letter-spacing:.34em!important;margin-bottom:15px!important}
+#ov .entryhead .eyebrow:before{background:var(--menu-accent)!important}
+#ov #entryHero{font:700 13px Arial,sans-serif!important;letter-spacing:.14em!important;color:#e4e7e9!important;margin-top:16px!important}
+#ov #startControls{grid-column:1/3!important;grid-row:3!important;display:grid;grid-template-columns:1.4fr 1fr;gap:5px 9px!important;width:100%!important;margin:0!important;align-self:end!important}
+#ov #startControls button,#ov #startControls a{background:#182230b8!important;border:0!important;border-bottom:2px solid #8194a24d!important;padding:13px 15px!important;font:700 12px Arial,sans-serif!important;letter-spacing:.08em!important;color:#dce4ea}
+#ov #startControls #playBtn{grid-row:1/3!important;min-height:80px!important;background:var(--menu-accent)!important;color:#0b1018!important;box-shadow:none!important;font:900 24px Impact,'Arial Black',sans-serif!important;letter-spacing:.045em!important;clip-path:polygon(0 0,100% 0,100% 84%,94% 100%,0 100%)}
+#ov #startControls #playBtn:hover{filter:brightness(1.2)}
+#ov #entryFields,#ov #menuDetails{grid-column:3!important;grid-row:2/4!important;align-self:end!important;width:100%!important;max-height:75vh;overflow:auto;padding:19px!important;border:1px solid #9dafc14f!important;border-top:3px solid var(--menu-accent)!important;background:linear-gradient(135deg,#101b28ed,#081019f2)!important;box-shadow:0 14px 50px #0005}
+#ov #entryFields label,#ov #menuDetails label{font:700 10px Arial,sans-serif!important;letter-spacing:.13em!important}
+#ov #entryFields input,#ov #entryFields select,#ov #menuDetails input{background:#0a131e!important;border-color:#4e6376!important;border-radius:0!important;color:#ecf1f6!important}
+#ov .menuFooter{grid-column:1/-1!important;grid-row:4!important;padding:8px 0 0!important;border-color:#70849955!important;margin:0!important}
+#ov[data-state=title] #resumeControls,#ov[data-state=pause] #startControls{display:none!important}
+#ov[data-state=pause]{background:linear-gradient(100deg,#070e17f7 0 36%,#0a1322cd 60%,#060d1660 100%)!important}
+#ov[data-state=pause] .entry{grid-template-columns:minmax(225px,340px) minmax(280px,490px) 1fr!important;grid-template-rows:36px auto 1fr auto!important;gap:14px 26px!important;align-content:start!important}
+#ov[data-state=pause] .entryhead{grid-column:1/3!important;grid-row:2!important;align-self:start!important}
+#ov[data-state=pause] .entryhead h1{font-size:clamp(48px,8vw,94px)!important}
+#ov[data-state=pause] #resumeControls{grid-column:1!important;grid-row:3!important;display:flex!important;gap:3px!important;margin:0!important;align-self:start!important}
+#ov[data-state=pause] #resumeControls button,#ov[data-state=pause] #resumeControls a{font-size:13px!important;border:0!important;border-bottom:1px solid #8a9bb438!important;background:#192534c4!important;padding:11px 14px!important;min-height:34px}
+#ov[data-state=pause] #resumeControls #resumeBtn{background:var(--menu-accent)!important;color:#0a111b!important;font-size:21px!important;min-height:53px!important}
+#ov[data-state=pause] #menuDetails,#ov[data-state=pause] #entryFields{grid-column:2!important;grid-row:3!important;align-self:start!important;max-height:64vh!important}
+#ov #menuDetails .hero-choice:hover,#ov #menuDetails button:hover,#ov #resumeControls button:hover,#ov #startControls a:hover{background:#3b4e62!important}
+#ov #menuDetails[hidden],#ov #menuDetails [hidden],#ov #entryHelp[hidden]{display:none!important}
+#hpW,#secretEnergy{display:none!important}
+#gameStatusV9{--hero-accent:#e7354d;position:fixed;z-index:48;display:none;left:50%;top:calc(env(safe-area-inset-top,0px) + 57px);transform:translateX(-50%);width:clamp(190px,24vw,300px);color:#fff;background:linear-gradient(100deg,#09131fe8,#101e2bb0);padding:9px 13px 10px;border-left:3px solid var(--hero-accent);border-right:1px solid #657b8f8a;box-shadow:0 6px 20px #0004;font:700 10px Arial,sans-serif;pointer-events:none;box-sizing:border-box;letter-spacing:.11em}
+#gameStatusV9 .hudHero,#gameStatusV9 .hudStat>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#gameStatusV9 .hudHero{font-size:11px;padding-bottom:6px;border-bottom:1px solid #8294a755;margin-bottom:7px}
+#gameStatusV9 .hudHero i{width:6px;height:6px;background:var(--hero-accent);transform:rotate(45deg);flex:none}
+#hudCallsign{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hudVelocity{white-space:nowrap;font-size:13px;letter-spacing:0}#hudVelocity small{font-size:8px;color:#a9bbc5}
+#gameStatusV9 .hudStat{margin-top:7px}#gameStatusV9 .hudStat:first-child{margin-top:0}#gameStatusV9 .hudTrack{height:7px;background:#55677766;margin-top:4px;overflow:hidden;transform:skewX(-8deg)}
+#gameStatusV9 .hudTrack i{display:block;height:100%;background:#e7ece9;transition:width .14s linear}
+#gameStatusV9 #hudChargeF{background:linear-gradient(90deg,#c67b16,var(--hero-accent))}#hudChargeLabel{color:var(--hero-accent)}
+body.photo-mode #gameStatusV9{display:none!important}
+@media(max-width:780px){#ov .entry{grid-template-columns:1fr!important;grid-template-rows:28px minmax(90px,1fr) auto auto auto!important;gap:12px!important;padding:18px!important}#ov .entryhead{grid-column:1!important;grid-row:2!important}#ov .entryhead h1{font-size:clamp(48px,11vw,86px)!important}#ov #startControls{grid-column:1!important;grid-row:3!important}#ov #entryFields,#ov #menuDetails{grid-column:1!important;grid-row:4!important;max-height:none!important}#ov .menuFooter{grid-row:5!important}#ov[data-state=pause] .entry{grid-template-columns:1fr!important;grid-template-rows:28px auto auto auto auto!important}#ov[data-state=pause] #resumeControls{grid-row:3!important;grid-column:1!important;display:grid!important;grid-template-columns:1fr 1fr;gap:3px!important}#ov[data-state=pause] #resumeBtn{grid-column:1/-1}#ov[data-state=pause] #menuDetails,#ov[data-state=pause] #entryFields{grid-column:1!important;grid-row:4!important;max-height:none!important}#gameStatusV9{width:clamp(154px,36vw,230px);top:calc(env(safe-area-inset-top,0px) + 47px);padding:6px 8px;font-size:9px}#gameStatusV9 .hudHero{font-size:9px}#hudVelocity{font-size:10px}#gameStatusV9 .hudTrack{height:5px}}
+@media(max-height:520px) and (orientation:landscape){#ov .entry{min-height:100dvh!important;grid-template-columns:1.15fr 1fr!important;grid-template-rows:25px auto auto auto!important;gap:7px 16px!important;padding:12px 16px!important}#ov .entryhead{grid-column:1!important;grid-row:2!important}#ov .entryhead h1{font-size:clamp(40px,8vw,75px)!important}#ov #startControls,#ov[data-state=pause] #resumeControls{grid-column:1!important;grid-row:3!important}#ov #entryFields,#ov #menuDetails,#ov[data-state=pause] #menuDetails,#ov[data-state=pause] #entryFields{grid-column:2!important;grid-row:2/4!important;max-height:78vh!important;padding:10px!important}#ov .menuFooter{grid-row:4!important}#ov[data-state=pause] #resumeControls{display:grid!important;grid-template-columns:1fr 1fr}#ov #startControls #playBtn{min-height:56px!important;font-size:18px!important}}

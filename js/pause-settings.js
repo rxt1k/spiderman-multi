@@ -1,9 +1,9 @@
 (function(){
  const el=id=>document.getElementById(id);
- let prefs={fps:60,look:1,photo:false,blood:true};
- try{Object.assign(prefs,JSON.parse(localStorage.getItem('spiderV2Prefs')||'{}'));mute=localStorage.getItem('spiderSoundOff')==='1'?1:0}catch(e){}
+ let prefs={fps:60,look:1,photo:false,blood:true,shake:0};
+ try{Object.assign(prefs,JSON.parse(localStorage.getItem('spiderV9Prefs')||'{}'));mute=localStorage.getItem('spiderSoundOff')==='1'?1:0}catch(e){}
  window.gamePrefs=prefs;
- const save=()=>{try{localStorage.setItem('spiderV2Prefs',JSON.stringify(prefs));localStorage.setItem('spiderSoundOff',String(mute))}catch(e){}};
+ const save=()=>{try{localStorage.setItem('spiderV9Prefs',JSON.stringify(prefs));localStorage.setItem('spiderSoundOff',String(mute))}catch(e){}};
  const details=el('menuDetails'),help=el('entryHelp'),fields=el('entryFields'),resume=el('resumeControls');
  help.insertAdjacentHTML('beforeend','<div id="secretHelp"></div>');const title=document.createElement('h2');title.className='detailTitle';details.append(title);
  const heroBox=document.createElement('div'), settings=document.createElement('div'),districtBox=document.createElement('div');districtBox.id='districtBox';settings.id='pauseSettings';
@@ -24,7 +24,7 @@
  settings.append(mk('pauseBlood','BLOOD EFFECTS',()=>{prefs.blood=!prefs.blood;save();paint()}),mk('pauseGfx','GRAPHICS',()=>{qi=(qi+1)%3;setQ();paint()}),mk('pauseSound','SOUND',()=>{mute^=1;save();audio();paint()}),mk('pauseFPS','FRAME TARGET',()=>{prefs.fps=prefs.fps===30?60:30;save();paint()}),mk('pausePhoto','CINEMATIC HUD',()=>{prefs.photo=!prefs.photo;save();document.body.classList.toggle('photo-mode',prefs.photo);paint()}),mk('pauseTower','TOWER OBSERVATION DECK',()=>{if(!window.aegisTower)return;release(false);zip=null;inRoom=false;p.set(aegisTower.x,aegisTower.y+.15,aegisTower.z);safe.copy(p);v.set(0,0,0);vsm.set(0,0,0);ct.set(p.x,p.y+1.5,p.z);grounded=false;pauseT()}));
  const downtown=roofs.filter(r=>r.x>220&&r.x<320&&r.z>205&&r.z<310&&r.h>26).sort((a,b)=>Math.abs(a.h-52)-Math.abs(b.h-52))[0];const destinations=[{id:'downtown',name:'DOWNTOWN',x:downtown?.x??270,z:downtown?downtown.z+downtown.d*.5-.9:245,y:downtown?.h??95},...(window.aegisTower?[{name:'AEGIS TOWER',...aegisTower}]:[]),...V5Districts];
  for(const d of destinations){districtBox.append(mk('dest-'+(d.id||'tower'),d.name,()=>{if(mode!=='pause')return;release(false);zip=null;inRoom=false;p.set(d.x,d.y+.18,d.z);safe.copy(p);v.set(0,0,0);vsm.set(0,0,0);ct.set(p.x,p.y+1.5,p.z);grounded=false;onW=false;wallF=0;TR4.A.courseOn=false;TR4.A.last=null;pauseT()}))}
- const lab=document.createElement('label');lab.innerHTML='Camera sensitivity<input type="range" min=".5" max="1.8" step=".1" id="lookSensitivity">';settings.append(lab);el('lookSensitivity').oninput=e=>{prefs.look=Number(e.target.value);save()};
+ const lab=document.createElement('label');lab.innerHTML='Camera sensitivity<input type="range" min=".5" max="1.8" step=".1" id="lookSensitivity">';settings.append(lab);const sh=document.createElement('label');sh.innerHTML='Camera shake<input id="shakeStrength" type="range" min="0" max="1" step=".1">';settings.append(sh);el('shakeStrength').value=prefs.shake||0;el('shakeStrength').oninput=e=>{prefs.shake=Number(e.target.value);save()};el('lookSensitivity').oninput=e=>{prefs.look=Number(e.target.value);save()};
  function paint(){el('secretHelp').innerHTML=CHAR==='flash'?'<b>THE FLASH</b><br>Shift sprint · E phase · Q slow time · F dash · R vortex · G air slam<br>C chain lightning · V storm · Z overcharge · T flight · B blink · X dome<br>H punch · J grab/throw · U lightning · Y freeze · N leap':CHAR==='batman'?'<b>BATMAN</b><br>E grapple · Q glide · F batarang · C melee · V ground strike · B smoke · U detective vision · N leap':'';el('pauseBlood').textContent='Blood effects  /  '+(prefs.blood?'On':'Off');el('pauseGfx').textContent='Graphics  /  '+['Low','Medium','High'][qi];el('pauseSound').textContent='Sound  /  '+(mute?'Off':'On');el('pauseFPS').textContent='Frame target  /  '+(prefs.fps===30?'30 FPS':'Display');el('pausePhoto').textContent='Cinematic HUD  /  '+(prefs.photo?'Hidden':'Visible');el('lookSensitivity').value=prefs.look;el('entryGfx').textContent='Graphics  /  '+['Low','Medium','High'][qi]}
  const oldPause=window.pauseT;window.pauseT=function(){oldPause.apply(this,arguments);if(mode==='pause'){show('');el('resumeBtn').focus({preventScroll:true})}else if(document.activeElement?.closest('#ov'))document.activeElement.blur();paint()};
  el('playBtn').addEventListener('click',()=>el('playBtn').blur());el('resumeBtn').addEventListener('click',()=>{el('resumeBtn').blur();if(mode==='play'&&!isMob()&&!document.pointerLockElement){try{window.freeCursor=false;R.domElement.requestPointerLock()?.catch?.(()=>{})}catch(e){}}});
@@ -36,7 +36,7 @@
  addEventListener('keydown',e=>{if(e.code==='F1'||(e.code==='Tab'&&mode==='play'&&!e.target.closest?.('input,textarea,select'))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)openHelp()}},true);
  addEventListener('keydown',e=>{if(e.code==='Backquote'&&mode==='play'&&!isMob()&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();if(document.pointerLockElement){window.freeCursor=true;document.exitPointerLock()}else{window.freeCursor=false;try{R.domElement.requestPointerLock()?.catch?.(()=>{})}catch(e){}}}},true);
  const hp=()=>{helpBtn.style.display=mode==='play'?'block':'none'};setInterval(hp,250);hp();
- const footer=document.createElement('div');footer.className='menuFooter';footer.textContent='FREE ROAM  /  V8';el('ov').querySelector('.entry').append(footer);
+ const footer=document.createElement('div');footer.className='menuFooter';footer.textContent='FREE ROAM  /  V9';el('ov').querySelector('.entry').append(footer);
  document.body.classList.toggle('photo-mode',!!prefs.photo);show('');paint();
 
 })();

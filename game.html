@@ -82,7 +82,7 @@ body{touch-action:none;overscroll-behavior:none}
 <div id="ov" data-state="title">
  <main class="entry"><header class="entryhead"><div class="eyebrow">OPEN WORLD</div><h1 id="entryTitle">SPIDER<span>OPEN WORLD</span></h1><div id="entryHero"></div><p id="ovt"></p></header>
  <div id="entryFields"><label>Player name<input id="mpName" maxlength="12" placeholder="Enter your name" autocomplete="nickname" aria-label="Player name"></label>
- <label id="spawnLabel">Starting location<select id="spawnSelect"><option value="roof">Default hero spawn</option><option value="street">Street level</option><option value="room">Apartment</option><option value="tower">Aegis Tower · observation deck</option><option value="north">North Skybridge</option><option value="east">East Skybridge</option><option value="exchange">Skyline Exchange</option><option value="garden">Sky Gardens</option><option value="arena">Rooftop Arena</option><option value="plaza">Horizon Plaza</option><option value="transit">Central Transit</option><option value="market">Night Market</option><option value="civic">Civic Square</option></select></label>
+ <label id="spawnLabel">Starting location<select id="spawnSelect"><option value="roof">Default hero spawn</option><option value="street">Street level</option><option value="room">Apartment</option><option value="tower">Aegis Tower · observation deck</option><option value="north">North Skybridge</option><option value="east">East Skybridge</option><option value="exchange">Skyline Exchange</option><option value="garden">Sky Gardens</option><option value="arena">Rooftop Arena</option><option value="plaza">Horizon Plaza</option><option value="transit">Central Transit</option><option value="market">Night Market</option><option value="civic">Civic Square</option><option value="v9-park">Central Park</option><option value="v9-station">Metro Terminal</option><option value="v9-harbor">Market District</option><option value="v9-mall">Skyline Galleria</option><option value="v9-court">Sports Commons</option><option value="v9-museum">Cultural Centre</option></select></label>
  <div id="roomMount"></div></div>
  <div id="startControls"><button id="playBtn" class="primary">PLAY GAME</button><div class="entryrow" style="margin-top:8px"><a id="chg" href="index.html">CHANGE HERO</a><button id="entryGfx">Graphics: Medium</button></div></div>
  <div id="resumeControls"><button id="resumeBtn" class="primary">RESUME GAME</button><div class="entryrow" style="margin-top:8px"><button id="checkpointBtn">CHECKPOINT</button><a href="index.html" id="menuBack">Main menu</a></div></div>
@@ -150,6 +150,7 @@ try{localStorage.setItem('spiderChar',CHAR)}catch(e){}
 const GLB='models/'+CHAR+'.glb';
 </script>
 <script src="js/city-details.js"></script>
+<script src="js/districts-v9.js"></script>
 <script src="js/crowd-models.js"></script>
 <script src="js/landmarks.js"></script>
 <script src="js/swing-audio.js"></script>
@@ -208,7 +209,7 @@ function esb(cx,cz){noX=1;addB(cx,cz,30,30,95);noX=0;roofs.pop();tier(cx,cz,22,2
 const plM=new T.MeshLambertMaterial({color:0x8d8d92}),treeG=new T.ConeGeometry(2,5,6),treeM=new T.MeshLambertMaterial({color:0x2f7a3a}),trkG=new T.CylinderGeometry(.3,.3,2),trkM=new T.MeshLambertMaterial({color:0x5a3b22});
 function cityBlock(i,j,outer=false){const cx=i*P,cz=j*P,dc=Math.hypot(i-3.5,j-3.5)/5;if(i==1)return;
  const pl=new T.Mesh(new T.BoxGeometry(48,.15,48),plM);pl.position.set(cx,.075,cz);S.add(pl);
- const start=i==4&&j==4;if(i===6&&j===4){window.aegisTower=addAegisTower(T,S,B,roofs,cx,cz);return}if(i==5&&j==5){esb(cx,cz);return}if(i==6&&j==2){stad(cx,cz);return}
+ if(createV9District(T,S,B,roofs,V5Districts,i,j,pl))return;const start=i==4&&j==4;if(i===6&&j===4){window.aegisTower=addAegisTower(T,S,B,roofs,cx,cz);return}if(i==5&&j==5){esb(cx,cz);return}if(i==6&&j==2){stad(cx,cz);return}
  if(outer&&((i===18&&j===7)||(i===19&&j===18))){addB(cx-10,cz-7,19,27,135);addB(cx+11,cz+7,19,27,103);const h=88;const bridge=new T.Mesh(new T.BoxGeometry(22,3,5),crownM);bridge.position.set(cx,h,cz);S.add(bridge);B.push({x0:cx-11,x1:cx+11,z0:cz-2.5,z1:cz+2.5,y0:h-1.5,h:h+1.5});V5Districts.push({id:i===18?"north":"east",name:i===18?"NORTH SKYBRIDGE":"EAST SKYBRIDGE",x:cx-10,z:cz-7,y:135});return}
  if(outer&&(i===20&&j===11)){addB(cx,cz,34,34,142);tier(cx,cz,23,23,142,163);V5Districts.push({id:"exchange",name:"SKYLINE EXCHANGE",x:cx,z:cz,y:163});return}
  if(outer&&((i===25&&j===8)||(i===26&&j===23)||(i===15&&j===26))){
@@ -789,15 +790,15 @@ sun.target.position.copy(p);sun.intensity=Math.max(0,s)*1.3;sun.color.set(0xffff
  _c2.set(0x222222).lerp(_c.set(0xffd98a),night);lampM.color.copy(_c2);hlM.color.copy(_c2);{const so=(WX.t&&WX.t.n==='Clear Night')?1:0;stars.material.opacity=so;stars.visible=so>0}stars.position.copy(cam.position)}
 function ad(a){return Math.atan2(Math.sin(a),Math.cos(a))}
 const cs=new T.Vector3,vsm=new T.Vector3,camFocus=new T.Vector3,camCandidate=new T.Vector3,camRay=new T.Vector3;let camRoll=0,cd=isMob()?3.4:3.9,ct=new T.Vector3(p.x,p.y+1.5,p.z);
-function camUpd(dt){if(mode==='title'){const q=hero.position;cam.position.set(q.x+5.4,q.y+2.5,q.z+7.7);cam.lookAt(q.x-1.8,q.y+1.1,q.z);cam.fov=48;cam.updateProjectionMatrix();return}const ar=K.ArrowLeft||K.ArrowRight||K.ArrowUp||K.ArrowDown;
+function camUpd(dt){if(mode==='pause')return;if(mode==='title'){const q=hero.position;cam.position.set(q.x+5.4,q.y+2.5,q.z+7.7);cam.lookAt(q.x-1.8,q.y+1.1,q.z);cam.fov=48;cam.updateProjectionMatrix();return}const ar=K.ArrowLeft||K.ArrowRight||K.ArrowUp||K.ArrowDown;
  yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*2.2*dt;pitch=Math.min(1.1,Math.max(-.15,pitch+((K.ArrowUp?-1:0)+(K.ArrowDown?1:0))*1.4*dt));
- const hs=Math.hypot(v.x,v.z);lookT=Math.max(0,lookT-dt);if(!ar&&lookT<=0&&hs>8){const cy=TR4.A.courseOn&&K.KeyE?TR4.A.course:Math.atan2(-vsm.x,-vsm.z);yaw+=ad(cy-yaw)*(1-Math.exp(-1.5*dt));pitch+=((web?.34:.2)-pitch)*(1-Math.exp(-.8*dt))}
- _t.set(p.x,p.y+1.5,p.z);ct.lerp(_t,1-Math.exp(-18*dt));camFocus.copy(_t);if(ct.distanceTo(camFocus)>1.1)ct.copy(camFocus);
- const sp=vsm.length(),so=cam.aspect<1?.35:(isMob()?.8:.9),want=(isMob()?3.5:4.3)+Math.min(sp,90)*.038+(web?1.25:0)+(CHAR==='venom'?.55:0),cp=Math.cos(pitch);cs.set(ct.x+Math.cos(yaw)*so,ct.y+.1,ct.z-Math.sin(yaw)*so);_d.set(Math.sin(yaw)*cp,Math.sin(pitch),Math.cos(yaw)*cp);let t=want;
+ const hs=Math.hypot(v.x,v.z);lookT=Math.max(0,lookT-dt);if(!SecretRig.has(CHAR)&&!ar&&lookT<=0&&hs>8){const cy=TR4.A.courseOn&&K.KeyE?TR4.A.course:Math.atan2(-vsm.x,-vsm.z);yaw+=ad(cy-yaw)*(1-Math.exp(-1.5*dt));pitch+=((web?.34:.2)-pitch)*(1-Math.exp(-.8*dt))}
+ _t.set(p.x,p.y+1.5,p.z);camFocus.copy(_t);if(ct.distanceTo(camFocus)>24)ct.copy(camFocus);else ct.lerp(_t,1-Math.exp(-22*dt));
+ const sp=vsm.length(),so=cam.aspect<1?.20:(isMob()?.30:.42),want=(isMob()?3.5:4.3)+Math.min(sp,90)*.038+(web?1.25:0)+(CHAR==='venom'?.55:0),cp=Math.cos(pitch);cs.set(ct.x+Math.cos(yaw)*so,ct.y+.1,ct.z-Math.sin(yaw)*so);_d.set(Math.sin(yaw)*cp,Math.sin(pitch),Math.cos(yaw)*cp);let t=want;
  for(const b of nearR(cs.x,cs.z,1)){if(cs.x<b.x0-want-8||cs.x>b.x1+want+8||cs.z<b.z0-want-8||cs.z>b.z1+want+8)continue;const q=rb(cs,_d,b,want+1);if(q>=0&&q-.55<t)t=Math.max(.22,q-.55)}
- cd=t<cd?t:cd+(t-cd)*(1-Math.exp(-5*dt));camCandidate.copy(cs).addScaledVector(_d,cd);camRay.copy(camCandidate).sub(camFocus);let dd=camRay.length();if(dd>.01){camRay.divideScalar(dd);for(const b of nearR(camFocus.x,camFocus.z,1)){const q=rb(camFocus,camRay,b,dd);if(q>=0&&q<dd)dd=Math.max(.16,q-.48)}camCandidate.copy(camFocus).addScaledVector(camRay,dd)}cam.position.copy(camCandidate);cam.position.y=Math.max(.6,cam.position.y);cs.copy(camFocus);
- if(shake>0){if(dd>2){cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.5;}shake=Math.max(0,shake-dt*1.5)}
- cam.lookAt(cs);{const lat=vsm.x*_d.z-vsm.z*_d.x,rt2=web?Math.max(-.14,Math.min(.14,-lat*.0035)):0;camRoll+=(rt2-camRoll)*(1-Math.exp(-3*dt));if(Math.abs(camRoll)>.0005)cam.rotateZ(camRoll)}cam.fov+=((cam.aspect<1?68:54)+Math.min(sp,95)*.24-cam.fov)*(1-Math.exp(-5*dt));cam.updateProjectionMatrix()}
+ cd=t<cd?t:cd+(t-cd)*(1-Math.exp(-5*dt));camCandidate.copy(cs).addScaledVector(_d,cd);camRay.copy(camCandidate).sub(camFocus);let dd=camRay.length();if(dd>.01){camRay.divideScalar(dd);for(const b of nearR(camFocus.x,camFocus.z,1)){const q=rb(camFocus,camRay,b,dd);if(q>=0&&q<dd)dd=Math.max(.16,q-.48)}camCandidate.copy(camFocus).addScaledVector(camRay,dd)}cam.position.copy(camCandidate);cam.position.y=Math.max(.6,cam.position.y);cs.copy(ct);if(cam.position.distanceTo(cs)<.3)cs.copy(camFocus);
+ if(shake>0){const n=performance.now()*.016,g=(window.gamePrefs?.shake||0)*Math.min(.16,shake);if(dd>2){cam.position.x+=Math.sin(n)*g;cam.position.y+=Math.cos(n*.73)*g*.48}shake=Math.max(0,shake-dt*1.5)}
+ cam.lookAt(cs);{const lat=vsm.x*_d.z-vsm.z*_d.x,rt2=web?Math.max(-.045,Math.min(.045,-lat*.0009)):0;camRoll+=(rt2-camRoll)*(1-Math.exp(-3*dt));if(Math.abs(camRoll)>.0005)cam.rotateZ(camRoll)}cam.fov+=((cam.aspect<1?68:54)+Math.min(sp,95)*.14-cam.fov)*(1-Math.exp(-5*dt));cam.updateProjectionMatrix()}
 function anim(dt){hero.position.copy(p);if(onW&&!SecretRig.has(CHAR)){hero.position.x+=wnx*.22;hero.position.z+=wnz*.22}const hs=Math.hypot(v.x,v.z);if(onW&&!SecretRig.has(CHAR))heading+=ad(Math.atan2(-wnx,-wnz)-heading)*(1-Math.exp(-14*dt));else if(hs>1)heading+=ad(Math.atan2(vsm.x,vsm.z)-heading)*(1-Math.exp(-12*dt));hero.rotation.y=heading;
  let lean=0,l0=0,l1=0,a0=0,a1=0;
  if(onW){ph+=dt*Math.max(3,Math.abs(v.y)*1.1);const s=Math.sin(ph);lean=.1;l0=s*.6;l1=-s*.6;a0=-2.5+s*.4;a1=-2.5-s*.4}else if(web){lean=.35;l0=.7;l1=.3;a0=-2.8;a1=.9}else if(!grounded){lean=.2;l0=.6;l1=-.5;a0=-1.2;a1=-1.2}else if(hs>.5){ph+=hs*dt*.9;const s=Math.sin(ph);lean=Math.min(hs*.03,.4);l0=s*.9;l1=-s*.9;a0=-s*.8;a1=s*.8}
@@ -878,7 +879,7 @@ function frame(n){requestAnimationFrame(frame);if((window.gamePrefs?.fps===30||m
   anT+=dt;if(anT>.18){anT=0;anchorC=SecretRig.has(CHAR)||web||zip||inRoom?null:findAnchor()}tr=world(dt);atkUpd(dt);window.SecretGame?.tick(rdt);window.WeatherPlus?.tick(rdt);if(windG)windG.gain.value=mute?0:Math.min(.25,v.length()/200);if(cityG)cityG.gain.value=mute?0:.08*Math.max(0,1-p.y/100)*(inRoom?.4:1);if(rainG)rainG.gain.value=mute?0:Math.min(.2,WX.c.rain*.1)}
  if(window.swingAudio){window.swingAudio.update(v.length(),p.y,!!web,swingTension,WX.c.rain,!!mute,mode==='play');if(mode==='play'&&grounded&&Math.hypot(v.x,v.z)>1.5&&(stepSound-=dt)<=0){if(!mute)window.swingAudio.step(Math.hypot(v.x,v.z)>10);stepSound=Math.hypot(v.x,v.z)>10?.23:.36}}
  if(mode!='play')window.SecretGame?.tick(0);if(mode=='play'){window.combatFX?.tick(rdt);qT-=dt;if(qT<0){qT=12+Math.random()*10;hsay(pick(WX.t.q&&Math.random()<.5?WX.t.q:HQ),2500)}}
- if(inRoom&&mode=='play'&&(p.z>RZ1+.3||p.y<RY-.5)){inRoom=false;toast('NOW WEB SWING!  Hold E / tap WEB SWING in mid-air  ·  Q / ZIP to zip up');hsay('Here we go!',1800)}chunkUpd(dt);if(mode!="play")lk.style.display="none";crimeHUD.style.display=mode==='play'?'block':'none';anim(mode==='play'?rdt:mode==='title'?dt:0);camUpd(mode==='play'?rdt:dt);crowdRender(p.x,p.z,p.y);env();wxPost(dt);window.WeatherPlus?.draw();skyUpd();extras(dt);hud(dt,tr);bubs(dt);if(mode!='pause'||(window.__pf=(window.__pf|0)+1)%8==0){if(R.shadowMap.enabled){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=((window.__sf=(window.__sf|0)+1)&1)==0}R.render(S,cam)}}
+ if(inRoom&&mode=='play'&&(p.z>RZ1+.3||p.y<RY-.5)){inRoom=false;toast('NOW WEB SWING!  Hold E / tap WEB SWING in mid-air  ·  Q / ZIP to zip up');hsay('Here we go!',1800)}chunkUpd(dt);if(mode!="play")lk.style.display="none";crimeHUD.style.display=mode==='play'?'block':'none';anim(mode==='play'?rdt:mode==='title'?dt:0);camUpd(mode==='play'?rdt:dt);window.NPCMotion?.tick(mode==='play'?rdt:0);for(const a of window.V9CityAnim||[]){a.m.visible=Math.hypot(p.x-a.x,p.z-a.z)<180;if(a.m.visible&&mode==='play')a.tick(performance.now()/1000)}crowdRender(p.x,p.z,p.y);env();wxPost(dt);window.WeatherPlus?.draw();skyUpd();extras(dt);hud(dt,tr);bubs(dt);if(mode!='pause'||(window.__pf=(window.__pf|0)+1)%8==0){if(R.shadowMap.enabled){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=((window.__sf=(window.__sf|0)+1)&1)==0}R.render(S,cam)}}
 // ---------- input / menus ----------
 const HELP='Explore the city at your own pace.';
 function ov(t){const o=$('ov');o.style.display=t?'flex':'none';if(t){o.dataset.state=mode==='pause'?'pause':'title';$('entryHelp').open=mode==='pause';$('entryTitle').innerHTML=mode==='pause'?'PAUSED<span>FREE ROAM</span>':'SPIDER<span>OPEN WORLD</span>';$('ovt').textContent=t}}
@@ -1389,7 +1390,7 @@ let scanCursor=0,scanCandidates=[];function aoi(T,POOL,VR2){if(NH.size>150)for(c
 function pedUpd(dt0){const T=RT();clockOff+=(clockTarget-clockOff)*Math.min(1,dt0*.6);
  const POOL=Math.min(isMob()?20:peds.length,peds.length),VR=isMob()?60:90,VR2=VR*VR;aoiT-=dt0;if(aoiT<=0){aoiT=.085;aoi(T,POOL,VR2)}
  for(const q of peds){const dt=dt0;
-  if(q.st==='held')continue;if(q.st==='dead'){if(q.deadUntil>RT()){q.g.visible=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z)<100;q.g.rotation.z+=(Math.PI/2-q.g.rotation.z)*Math.min(1,dt0*12);continue}q.st='walk';q.id=-1;q.pos=-9999;q.g.rotation.set(0,0,0);q.g.visible=false;q.hp=100;continue}
+  if(q.st==='held')continue;if(q.st==='dead'){if(q.deadUntil>RT()){q.g.visible=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z)<100;continue}q.st='walk';q.id=-1;q.pos=-9999;q.g.rotation.set(0,0,0);q.g.visible=false;q.hp=100;continue}
   if(q.st==='web'){if(AT.some(e=>e.r===q&&!e.done)){q.g.visible=true;continue}q.st='walk';q.pos=-9999}
   if(q.pos===-9999){q.pos=0;q.id=-1;q.caughtCriminal=false;q.g.visible=false;continue}
   if(q.thief){if(q.id>=0){NH.set(q.id,T+40);q.id=-2}
@@ -2621,7 +2622,7 @@ function tick(dt,t){
  for(const s of scenes){
   const d=Math.hypot(s.x-p.x,s.z-p.z),vis=d<visD;if(s.root.visible!==vis)s.root.visible=vis;if(!vis)continue;
   s.upd(dt,t);for(const c of s.cars)flash(c,t)}
- for(const c of cops){if(c.st==='down'){c.downT-=dt;c.P.g.visible=c.downT>0;c.P.g.rotation.z=-Math.PI/2;continue}if(!c.sc.root.visible)continue;copAI(c,dt);window.poseCivilian?.(c.P,dt,c.st==='chase'||Math.abs(c.P.legs[0].rotation.x)>.08);if(c.st==='chase')chasing++}
+ for(const c of cops){if(c.st==='down'){c.downT-=dt;c.P.g.visible=c.downT>0;continue}if(!c.sc.root.visible)continue;c.P.st=c.st;copAI(c,dt);window.poseCivilian?.(c.P,dt,c.st==='chase'||Math.abs(c.P.legs[0].rotation.x)>.08);if(c.st==='chase')chasing++}
  for(let i=0;i<cops.length;i++){const a=cops[i];if(a.st!=='chase')continue;for(let j=i+1;j<cops.length;j++){const b=cops[j];if(b.st!=='chase')continue;const dx=b.P.g.position.x-a.P.g.position.x,dz=b.P.g.position.z-a.P.g.position.z,d=Math.hypot(dx,dz);if(d<1.1&&d>.001){const k=(1.1-d)*.5;a.P.g.position.x-=dx/d*k;a.P.g.position.z-=dz/d*k;b.P.g.position.x+=dx/d*k;b.P.g.position.z+=dz/d*k}}}
  siren(dt,chasing>0);heliUpd(dt,t);
  hud.style.display=chasing?'block':'none';
@@ -2630,9 +2631,9 @@ function tick(dt,t){
  wasChased=chasing}
 (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.06,(now-lt)/1000);lt=now;if(errs>5||document.hidden)return;try{tick(dt*(window.SecretGame?.timeScale()??1),now/1000)}catch(e){errs++;console.error('police',e)}})(performance.now());
 function damageCop(c,amount,local=true){
- if(!c||c.st==='down'||!c.act)return false;const g=c.P.g;c.hp=Math.max(0,(c.hp??100)-amount);window.combatFX?.blood(g.position,Math.min(1.5,amount/35),c.hp===0,gyAt(g.position.x,g.position.z,g.position.y));
+ if(!c||c.st==='down'||!c.act)return false;const g=c.P.g;if(local){const now=performance.now();if(now-(c.lastDamage||-1000)<450)return false;c.lastDamage=now;amount=Math.min(32,amount*.66)}c.hp=Math.max(0,(c.hp??100)-amount);window.NPCMotion?.hit(c.P,amount);window.combatFX?.blood(g.position,Math.min(1.5,amount/35),c.hp===0,gyAt(g.position.x,g.position.z,g.position.y));
  if(local){crime(g);window.__mp?.send?.({e:'copHit',x:g.position.x,y:g.position.y,z:g.position.z,d:amount})}
- if(c.hp===0){c.st='down';c.act=false;c.inCar=false;c.downT=12;g.visible=true;g.rotation.z=-Math.PI/2;if(local){toast('OFFICER DOWN');try{styleAdd(50,'COMBAT')}catch(e){}}}
+ if(c.hp===0){c.st='down';c.act=false;c.inCar=false;c.downT=12;g.visible=true;c.P.st='down';window.NPCMotion?.fall(c.P);if(local){toast('OFFICER DOWN');try{styleAdd(50,'COMBAT')}catch(e){}}}
  else{c.st='chase';c.inCar=false;c.atk=.8;g.visible=true;if(local)try{say(g,2.2,'Officer hit!',900)}catch(e){}}
  return true;
 }
@@ -2650,12 +2651,13 @@ window.__police={attack,damageCop,scenes,cops,marks,get heat(){return heat},crim
  window.combatFX=createImpactFX(T,S);
  function kill(q,kind){
   const g=q.g;if(!g)return;for(let i=AT.length-1;i>=0;i--)if(AT[i].r===q){endE(AT[i]);AT[i].done=true}
-  if(kind==='p'){q.st='dead';q.deadStart=RT();q.deadUntil=q.deadStart+14;g.rotation.x=0;g.rotation.z=.15;g.position.y=gyAt(g.position.x,g.position.z,g.position.y)+.18;q.g.visible=true;if(q.id>=0)window.__npcHide?.(q.id,24)}
-  else{if(kind==='c'&&(q.st==='wait'||q.st==='serve'))for(const o of q.stall.cust)if(o.st==='wait'&&o.slot>q.slot)o.slot--;q.st='dead';q.t=12;q.deadUntil=Date.now()/1000+12;g.rotation.set(0,g.rotation.y,Math.PI/2);g.position.y=gyAt(g.position.x,g.position.z,g.position.y)+.18;g.visible=true}
+  if(kind==='p'){q.st='dead';q.deadStart=RT();q.deadUntil=q.deadStart+14;q.g.visible=true;if(q.id>=0)window.__npcHide?.(q.id,24)}
+  else{if(kind==='c'&&(q.st==='wait'||q.st==='serve'))for(const o of q.stall.cust)if(o.st==='wait'&&o.slot>q.slot)o.slot--;q.st='dead';q.t=12;q.deadUntil=Date.now()/1000+12;g.visible=true}
+  window.NPCMotion?.fall(q);
  }
  window.damageCivilian=function(q,kind,amount,local=true){
   if(!q||!q.g||q.st==='dead'||q.st==='away')return false;
-  q.hp=Math.max(0,(q.hp??100)-amount);combatFX.blood(q.g.position,Math.min(1.5,amount/40),q.hp===0,gyAt(q.g.position.x,q.g.position.z,q.g.position.y));
+  if(local){const now=performance.now();if(now-(q.lastDamage||-1000)<480)return false;q.lastDamage=now;amount=Math.min(34,amount*.67)}q.hp=Math.max(0,(q.hp??100)-amount);window.NPCMotion?.hit(q,amount);combatFX.blood(q.g.position,Math.min(1.5,amount/40),q.hp===0,gyAt(q.g.position.x,q.g.position.z,q.g.position.y));
   if(local&&kind==='p'&&q.id>=0)window.__mp?.send({e:'civDmg',id:q.id,d:amount,k:q.hp===0});
   if(q.hp===0){kill(q,kind);if(local){shake=Math.max(shake,.25);snd(105,40,.16,'sine',.22);toast('TARGET DOWN');window.__police?.crime(q)}return true}
   return false
@@ -2669,6 +2671,9 @@ window.__police={attack,damageCop,scenes,cops,marks,get heat(){return heat},crim
 <script src="js/secret-heroes.js"></script>
 <script src="js/weather-plus.js"></script>
 <script src="js/pause-settings.js"></script>
+<script src="js/npc-motion-v9.js"></script>
+<script src="js/interface-v9.js"></script>
 <link rel="stylesheet" href="css/v7.css">
 <link rel="stylesheet" href="css/v8.css">
+<link rel="stylesheet" href="css/v9.css">
 </body></html>

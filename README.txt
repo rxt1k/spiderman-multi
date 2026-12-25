@@ -1,15 +1,43 @@
-SPIDER FINAL V8 — OPEN WORLD
+SPIDER FINAL V9 — OPEN WORLD
 ==========================
 
 INSTALL
-Extract the ZIP. Open the spiderfinalv8 directory in VS Code and use Live
+Extract the ZIP. Open the spiderfinalv9 directory in VS Code and use Live
 Server, or run: python -m http.server 8000
 Open http://localhost:8000/index.html. You can deploy all files to Netlify.
 Do not use file://; the model loader requires HTTP. The locally bundled
 Three.js libraries work without a CDN. Multiplayer requires internet access
 and the original Supabase project. Use the same version with friends.
 
-WHAT'S NEW IN V8
+WHAT'S NEW IN V9
+- Completely restyled live-world title and pause menus.
+- New persistent unified gameplay HUD reads the actual player health and
+  secret hero energy. V9 settings start with HUD visible and shake disabled.
+  Pause > Settings has a camera shake strength slider.
+- Flash has layered animation poses for running, falling, landing, flight,
+  phase, sprint/dash, punch, lightning, overcharge, storm, dome, vortex,
+  leap, grab/throw and time powers. V8 lightning effects remain.
+- Civilian and officer damage is capped and paced by cooldowns. Added
+  stagger and staged falling animation; health and damage events remain
+  synchronized via the existing networking messages.
+- Six new downtown/suburban destinations: Central Park (animated fountain),
+  Metro Terminal (moving train display), Market District, Skyline Galleria,
+  Sports Commons and Cultural Centre. New start and map/pause destinations.
+- The original V4 Spider-Man traversal solver is byte-for-byte unchanged.
+
+MULTIPLAYER ACCOUNT RECOVERY
+Project reference: qmqahairbydgpeektmda
+Project URL: https://qmqahairbydgpeektmda.supabase.co
+Dashboard: https://supabase.com/dashboard/project/qmqahairbydgpeektmda
+Sign into the dashboard using your possible Supabase email/GitHub accounts.
+Check which organization contains the matching project reference. The game
+does not contain the account owner's email or credentials.
+Keep the existing project if it is active. If unavailable, create your own
+new project and replace SB_URL and SB_KEY in game.html with its project URL
+and public anon/publishable key. Never use the service-role key in a browser.
+Deploy the same V9 version for everyone. Live rooms have not been verified.
+
+V8 FEATURE SET
 - Flash source effects restored: original layered electrical body arcs, trails,
   sparks, expanding rings, blue overcharge and storm bolts. Thick instanced
   luminous cores, glow halo, afterimages and crackle audio improve visibility.
@@ -119,8 +147,8 @@ https://sketchfab.com/3d-models/venom-textured-rigged-75864609e3c84ba093ada632eb
 https://creativecommons.org/licenses/by/4.0/
 The supplied model file is unchanged, with rig and effects adapted in code.
 
-V8 received a focused local browser smoke check, not full gameplay QA.
-No guarantee of bug-free operation.
+V9 includes source checks only; actual device performance and live multiplayer
+are not verified. No guarantee of bug-free operation.
 
 Original supplied model credits:
 Models via Sketchfab: “Low poly spiderman” by Captain Capsule (CC-BY 4.0) · “Spiderindia” by FaLiCreative (CC-BY 4.0) · “Miles Morales (Across The Spiderverse)” by Tigerar1 · “Spider- Gwen” by Bully Magraptor (CC-BY 4.0). Optimized & re-rigged for this game.
